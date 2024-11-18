@@ -64,25 +64,19 @@ void GameScene::OnInitialize()
 
 	// zones des buts
 
-	mAreas[0] = { 1180, 0, 1280, 720 };
-	mAreas[1] = { 0, 0, 100, 720 };
+	mAreas[0] = { 100, 0, 1180, 720 };
 	// lane du terrain
 	
-	mAreas[2] = { 0, 240, 1280, 480 };
-
+	mAreas[1] = { 0, 240, 1280, 240 };
+	mAreas[2] = { 0, 480, 1280, 480 };
 }
 
 void GameScene::OnUpdate()
 {
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
 	// Zone de but droite (mAreas[0])
-	if (ballPos.x <= mAreas[0].xMax && ballPos.x >= mAreas[0].xMin && ballPos.y >= mAreas[0].yMin && ballPos.y <= mAreas[0].yMax) {
-		std::cout << "But" << std::endl;
-		ResetPositions();
-	}
-
-	// Zone de but gauche (mAreas[1])
-	if (ballPos.x <= mAreas[1].xMax && ballPos.x >= mAreas[1].xMin && ballPos.y >= mAreas[1].yMin && ballPos.y <= mAreas[1].yMax) {
+	if (ballPos.x < mAreas[1].xMin || ballPos.x > mAreas[1].xMax ||
+		ballPos.y < mAreas[1].yMin || ballPos.y > mAreas[1].yMax) {
 		std::cout << "But" << std::endl;
 		ResetPositions();
 	}
