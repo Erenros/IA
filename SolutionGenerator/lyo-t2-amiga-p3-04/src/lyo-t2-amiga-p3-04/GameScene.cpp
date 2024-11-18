@@ -74,7 +74,7 @@ void GameScene::OnInitialize()
 void GameScene::OnUpdate()
 {
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
-	// Zone de but droite (mAreas[0])
+
 	if (ballPos.x < mAreas[0].xMin || ballPos.x > mAreas[0].xMax ||
 		ballPos.y < mAreas[0].yMin || ballPos.y > mAreas[0].yMax) {
 		std::cout << "But" << std::endl;
@@ -88,6 +88,57 @@ void GameScene::OnUpdate()
 		float space = 10;
 		//Debug::DrawRectangle(position.x - space, position.y - space, radius * 2 + space * 2, radius * 2 + space * 2, sf::Color::White);
 	}
+
+	const float circleRadius = 50.f;
+	const int segments = 36;
+
+	for (int i = 0; i < 5; i++)
+	{
+		float radiusGreen = pGreenTeam[i]->GetRadius();
+		sf::Vector2f playerPosGreen = pGreenTeam[i]->GetPosition(0.f, 0.f);
+		sf::Vector2f circleCenterGreen = sf::Vector2f(playerPosGreen.x + radiusGreen, playerPosGreen.y + radiusGreen);
+
+		for (int j = 0; j < segments; j++)
+		{
+			float angle1 = (j * 2 * 3.14159265359f) / segments;
+			float angle2 = ((j + 1) * 2 * 3.14159265359f) / segments;
+
+			sf::Vector2f point1(
+				circleCenterGreen.x + circleRadius * cos(angle1),
+				circleCenterGreen.y + circleRadius * sin(angle1)
+			);
+
+			sf::Vector2f point2(
+				circleCenterGreen.x + circleRadius * cos(angle2),
+				circleCenterGreen.y + circleRadius * sin(angle2)
+			);
+
+			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::White);
+		}
+
+		float radiusRed = pRedTeam[i]->GetRadius();
+		sf::Vector2f playerPosRed = pRedTeam[i]->GetPosition(0.f, 0.f);
+		sf::Vector2f circleCenterRed = sf::Vector2f(playerPosRed.x + radiusRed, playerPosRed.y + radiusRed);
+
+		for (int j = 0; j < segments; j++)
+		{
+			float angle1 = (j * 2 * 3.14159265359f) / segments;
+			float angle2 = ((j + 1) * 2 * 3.14159265359f) / segments;
+
+			sf::Vector2f point1(
+				circleCenterRed.x + circleRadius * cos(angle1),
+				circleCenterRed.y + circleRadius * sin(angle1)
+			);
+
+			sf::Vector2f point2(
+				circleCenterRed.x + circleRadius * cos(angle2),
+				circleCenterRed.y + circleRadius * sin(angle2)
+			);
+
+			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::White);
+		}
+	}
+
 
 	for (int i = 0; i < 3; i++)
 	{
@@ -185,7 +236,7 @@ void GameScene::ResetPositions()
 	pRedTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f);
 	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
 
-	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);  // On remet la balle au centre du terrain
+	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);
 	pBall->SetPosition(posBall.x, posBall.y);
 }
 
