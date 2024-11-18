@@ -11,7 +11,7 @@ void GameScene::OnInitialize()
 	int width = GetWindowWidth();
 	int height = GetWindowHeight();
 
-	float playerRadius = 25.f;
+	float playerRadius = 30.f;
 	float playerHeight = playerRadius * 2;
 
 	float ballRadius = 10.f;
@@ -53,7 +53,7 @@ void GameScene::OnInitialize()
 	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
 
 	// initialisation de la balle
-	pBall = CreateEntity<Ball>(ballRadius, sf::Color::White);
+	pBall = CreateEntity<Ball>(ballRadius, sf::Color::Yellow);
 
 	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);
 
@@ -62,30 +62,37 @@ void GameScene::OnInitialize()
 	pEntitySelected = nullptr;
 
 
-	// zones du terrain
-	for (int i = 0; i < 3; i++)
-	{
+	// zones des buts
 
-		int xMin = startX;
-		int yMin = startY;
-		int xMax = (i != 1) ? width * 0.1 : width * 0.9;
-		int yMax = height;
+	mAreas[0] = { 1180, 0, 1280, 720 };
+	mAreas[1] = { 0, 0, 100, 720 };
+	// lane du terrain
+	
+	mAreas[2] = { 0, 240, 1280, 480 };
 
-		mAreas[i] = { xMin, yMin, xMax, yMax };
-
-		startX += xMax;
-	}
 }
 
 void GameScene::OnUpdate()
 {
+	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
+	// Zone de but droite (mAreas[0])
+	if (ballPos.x <= mAreas[0].xMax && ballPos.x >= mAreas[0].xMin && ballPos.y >= mAreas[0].yMin && ballPos.y <= mAreas[0].yMax) {
+		std::cout << "But" << std::endl;
+		ResetPositions();
+	}
+
+	// Zone de but gauche (mAreas[1])
+	if (ballPos.x <= mAreas[1].xMax && ballPos.x >= mAreas[1].xMin && ballPos.y >= mAreas[1].yMin && ballPos.y <= mAreas[1].yMax) {
+		std::cout << "But" << std::endl;
+		ResetPositions();
+	}
 
 	if (pEntitySelected != nullptr)
 	{
 		sf::Vector2f position = pEntitySelected->GetPosition(0.f, 0.f);
 		float radius = pEntitySelected->GetRadius();
 		float space = 10;
-		Debug::DrawRectangle(position.x - space, position.y - space, radius * 2 + space * 2, radius * 2 + space * 2, sf::Color::Green);
+		//Debug::DrawRectangle(position.x - space, position.y - space, radius * 2 + space * 2, radius * 2 + space * 2, sf::Color::White);
 	}
 
 	for (int i = 0; i < 3; i++)
@@ -150,14 +157,32 @@ void GameScene::OnEvent(const sf::Event& event)
 	}
 
 	if (event.mouseButton.button == sf::Mouse::Button::Middle) {
-
+		ResetPositions();
 		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
 		{
 			ThrowBall(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
 			ThrowBall(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
 		}
 	}
-
-
-
 }
+void GameScene::ResetPositions()
+{
+	int width = GetWindowWidth();
+	int height = GetWindowHeight();
+
+	pGreenTeam[0]->SetPosition(width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pGreenTeam[1]->SetPosition(width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pGreenTeam[2]->SetPosition(width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pGreenTeam[3]->SetPosition(width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pGreenTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f, 0.5f);
+
+	pRedTeam[0]->SetPosition(width - width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pRedTeam[1]->SetPosition(width - width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pRedTeam[2]->SetPosition(width - width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pRedTeam[3]->SetPosition(width - width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
+
+	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);  // On remet la balle au centre du terrain
+	pBall->SetPosition(posBall.x, posBall.y);
+}
+
