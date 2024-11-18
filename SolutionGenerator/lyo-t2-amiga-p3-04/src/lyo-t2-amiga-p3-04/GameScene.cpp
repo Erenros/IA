@@ -75,8 +75,8 @@ void GameScene::OnUpdate()
 {
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
 	// Zone de but droite (mAreas[0])
-	if (ballPos.x < mAreas[1].xMin || ballPos.x > mAreas[1].xMax ||
-		ballPos.y < mAreas[1].yMin || ballPos.y > mAreas[1].yMax) {
+	if (ballPos.x < mAreas[0].xMin || ballPos.x > mAreas[0].xMax ||
+		ballPos.y < mAreas[0].yMin || ballPos.y > mAreas[0].yMax) {
 		std::cout << "But" << std::endl;
 		ResetPositions();
 	}
