@@ -157,7 +157,6 @@ void GameScene::OnEvent(const sf::Event& event)
 	}
 
 	if (event.mouseButton.button == sf::Mouse::Button::Middle) {
-		ResetPositions();
 		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
 		{
 			ThrowBall(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
@@ -170,16 +169,26 @@ void GameScene::ResetPositions()
 	int width = GetWindowWidth();
 	int height = GetWindowHeight();
 
+	pGreenTeam[0]->GoToPosition(width * 0.05, height * 0.1f, 0.5f);
 	pGreenTeam[0]->SetPosition(width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pGreenTeam[1]->GoToPosition(width * 0.18, height * 0.15, 0.5f);
 	pGreenTeam[1]->SetPosition(width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pGreenTeam[2]->GoToPosition(width * 0.25, height * 0.5, 0.5f);
 	pGreenTeam[2]->SetPosition(width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pGreenTeam[3]->GoToPosition(width * 0.18, height * 0.85, 0.5f);
 	pGreenTeam[3]->SetPosition(width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pGreenTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f);
 	pGreenTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f, 0.5f);
 
+	pRedTeam[0]->GoToPosition(width * 0.05, height * 0.1f, 0.5f);
 	pRedTeam[0]->SetPosition(width - width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pRedTeam[1]->GoToPosition(width * 0.18, height * 0.15, 0.5f);
 	pRedTeam[1]->SetPosition(width - width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pRedTeam[2]->GoToPosition(width * 0.25, height * 0.5, 0.5f);
 	pRedTeam[2]->SetPosition(width - width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pRedTeam[3]->GoToPosition(width * 0.18, height * 0.85, 0.5f);
 	pRedTeam[3]->SetPosition(width - width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pRedTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f);
 	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
 
 	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);  // On remet la balle au centre du terrain
