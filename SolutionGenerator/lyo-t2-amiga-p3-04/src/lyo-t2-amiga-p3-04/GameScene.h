@@ -4,15 +4,15 @@
 
 #include <list>
 
-class Plant;
-class Zombie;
+class Player;
+class Ball;
 
-namespace sf 
+namespace sf
 {
 	class Event;
 }
 
-struct AABB 
+struct AABB
 {
 	int xMin;
 	int yMin;
@@ -22,26 +22,35 @@ struct AABB
 
 class GameScene : public Scene
 {
+
+	Player* pEntitySelected;
+
+	Player* pGreenTeam[5];
+	Player* pRedTeam[5];
+
+	Ball* pBall;
+
 public:
 	enum Tag
 	{
-		PLANT,
-		ZOMBIE,
-		PROJECTILE
+		GREEN_TEAM,
+		RED_TEAM,
+		PLAYER,
+		BALL
 	};
 
-	int mLaneZombieCount[3] = {0, 0, 0};		
 	AABB mAreas[3];
 
 private:
 	int GetClickedArea(int x, int y) const;
+	void TrySetSelectedEntity(Player* pEntity, int x, int y);
+	void ThrowBall(Player* pEntity, int x, int y);
+
 
 public:
 	void OnInitialize() override;
 	void OnEvent(const sf::Event& event) override;
 	void OnUpdate() override;
 
-	bool IsZombieInArea(int index) const;
-	void OnDestroyZombie(int lane);
 };
 

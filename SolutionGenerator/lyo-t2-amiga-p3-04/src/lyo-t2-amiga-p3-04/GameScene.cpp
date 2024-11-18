@@ -1,98 +1,98 @@
 #include "GameScene.h"
 
-#include "Plant.h"
-#include "Zombie.h"
+#include "Player.h"
+#include "Ball.h"
+
 #include "Debug.h"
+#include <iostream>
 
 void GameScene::OnInitialize()
 {
 	int width = GetWindowWidth();
 	int height = GetWindowHeight();
 
-	float plantRadius = 30.f;
-	float plantHeight = plantRadius * 2;
-	float spaceBetweenPlants = 20;
+	float playerRadius = 25.f;
+	float playerHeight = playerRadius * 2;
 
-	float totalHeight = (spaceBetweenPlants * 2) + (plantHeight * 3);
-	float spacing = height - totalHeight;
+	float ballRadius = 10.f;
 
-	float startX = plantRadius * 2;
-	float startY = plantRadius + (spacing / 2);
 
-	Plant* GreenTeam[5];
-	Plant* RedTeam[5];
+	float startX = 0;
+	float startY = 0;
 
-	GreenTeam[0] = CreateEntity<Plant>(plantRadius, sf::Color::Green);
-	GreenTeam[0]->SetPosition(65, 60, 0.5f, 0.5f);
-	GreenTeam[0]->SetAreaIndex(1);
+	// initialisation des joueurs verts
+	pGreenTeam[0] = CreateEntity<Player>(playerRadius, sf::Color::Green);
+	pGreenTeam[0]->SetPosition(width * 0.05, height * 0.1, 0.5f, 0.5f);
 
-	GreenTeam[1] = CreateEntity<Plant>(plantRadius, sf::Color::Green);
-	GreenTeam[1]->SetPosition(180, 90, 0.5f, 0.5f);
-	GreenTeam[1]->SetAreaIndex(1);
+	pGreenTeam[1] = CreateEntity<Player>(playerRadius, sf::Color::Green);
+	pGreenTeam[1]->SetPosition(width * 0.18, height * 0.15, 0.5f, 0.5f);
 
-	GreenTeam[2] = CreateEntity<Plant>(plantRadius, sf::Color::Green);
-	GreenTeam[2]->SetPosition(250, 360, 0.5f, 0.5f);
-	GreenTeam[2]->SetAreaIndex(1);
+	pGreenTeam[2] = CreateEntity<Player>(playerRadius, sf::Color::Green);
+	pGreenTeam[2]->SetPosition(width * 0.25, height * 0.5, 0.5f, 0.5f);
 
-	GreenTeam[3] = CreateEntity<Plant>(plantRadius, sf::Color::Green);
-	GreenTeam[3]->SetPosition(180, 630, 0.5f, 0.5f);
-	GreenTeam[3]->SetAreaIndex(1);
+	pGreenTeam[3] = CreateEntity<Player>(playerRadius, sf::Color::Green);
+	pGreenTeam[3]->SetPosition(width * 0.18, height * 0.85, 0.5f, 0.5f);
 
-	GreenTeam[4] = CreateEntity<Plant>(plantRadius, sf::Color::Green);
-	GreenTeam[4]->SetPosition(65, 660, 0.5f, 0.5f);
-	GreenTeam[4]->SetAreaIndex(1);
+	pGreenTeam[4] = CreateEntity<Player>(playerRadius, sf::Color::Green);
+	pGreenTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f, 0.5f);
 
-	RedTeam[0] = CreateEntity<Plant>(plantRadius, sf::Color::Red);
-	RedTeam[0]->SetPosition(1280 - 65, 60, 0.5f, 0.5f);
-	RedTeam[0]->SetAreaIndex(2);
+	// initialisation des joueurs rouges
+	pRedTeam[0] = CreateEntity<Player>(playerRadius, sf::Color::Red);
+	pRedTeam[0]->SetPosition(width - width * 0.05, height * 0.1, 0.5f, 0.5f);	
 
-	RedTeam[1] = CreateEntity<Plant>(plantRadius, sf::Color::Red);
-	RedTeam[1]->SetPosition(1280 - 180, 90, 0.5f, 0.5f);
-	RedTeam[1]->SetAreaIndex(2);
+	pRedTeam[1] = CreateEntity<Player>(playerRadius, sf::Color::Red);
+	pRedTeam[1]->SetPosition(width - width * 0.18, height * 0.15, 0.5f, 0.5f);
 
-	RedTeam[2] = CreateEntity<Plant>(plantRadius, sf::Color::Red);
-	RedTeam[2]->SetPosition(1280 - 250, 360, 0.5f, 0.5f);
-	RedTeam[2]->SetAreaIndex(2);
+	pRedTeam[2] = CreateEntity<Player>(playerRadius, sf::Color::Red);
+	pRedTeam[2]->SetPosition(width - width * 0.25, height * 0.5, 0.5f, 0.5f);
 
-	RedTeam[3] = CreateEntity<Plant>(plantRadius, sf::Color::Red);
-	RedTeam[3]->SetPosition(1280 - 180, 630, 0.5f, 0.5f);
-	RedTeam[3]->SetAreaIndex(2);
+	pRedTeam[3] = CreateEntity<Player>(playerRadius, sf::Color::Red);
+	pRedTeam[3]->SetPosition(width - width * 0.18, height * 0.85, 0.5f, 0.5f);
 
-	RedTeam[4] = CreateEntity<Plant>(plantRadius, sf::Color::Red);
-	RedTeam[4]->SetPosition(1280 - 65, 660, 0.5f, 0.5f);
-	RedTeam[4]->SetAreaIndex(2);
+	pRedTeam[4] = CreateEntity<Player>(playerRadius, sf::Color::Red);
+	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
 
-	mAreas[0] = { 0, 0, 100, 720 };
-	mAreas[1] = { 0, 0, 1180, 720 };
-	//pInstance->CreateWindow(1280, 720, "PVZ");
-	//for (int i = 0; i < 3; i++) 
-	//{
-	//	pPlants[i] = CreateEntity<Plant>(plantRadius, sf::Color::Green);
-	//	pPlants[i]->SetPosition(startX, startY, 0.5f, 0.5f);
-	//	pPlants[i]->SetAreaIndex(i);
+	// initialisation de la balle
+	pBall = CreateEntity<Ball>(ballRadius, sf::Color::White);
 
-	//	pPlants[i] = CreateEntity<Plant>(plantRadius, sf::Color::Red);
-	//	pPlants[i]->SetPosition(500, startY, 0.5f, 0.5f);
-	//	pPlants[i]->SetAreaIndex(i);
+	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);
 
-	//	int xMin = startX + plantHeight;
-	//	int yMin = startY - plantRadius;
-	//	int xMax = width - 80;
-	//	int yMax = startY + plantRadius;
+	pBall->SetPosition(posBall.x, posBall.y);
 
-	//	mAreas[i] = { xMin, yMin, xMax, yMax };
+	pEntitySelected = nullptr;
 
-	//	startY += plantHeight + spaceBetweenPlants;
-	//}
+
+	// zones du terrain
+	for (int i = 0; i < 3; i++)
+	{
+
+		int xMin = startX;
+		int yMin = startY;
+		int xMax = (i != 1) ? width * 0.1 : width * 0.9;
+		int yMax = height;
+
+		mAreas[i] = { xMin, yMin, xMax, yMax };
+
+		startX += xMax;
+	}
 }
 
 void GameScene::OnUpdate()
 {
+
+	if (pEntitySelected != nullptr)
+	{
+		sf::Vector2f position = pEntitySelected->GetPosition(0.f, 0.f);
+		float radius = pEntitySelected->GetRadius();
+		float space = 10;
+		Debug::DrawRectangle(position.x - space, position.y - space, radius * 2 + space * 2, radius * 2 + space * 2, sf::Color::Green);
+	}
+
 	for (int i = 0; i < 3; i++)
 	{
 		const AABB& aabb = mAreas[i];
 
-		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::Red);
+		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::Yellow);
 	}
 }
 
@@ -109,39 +109,55 @@ int GameScene::GetClickedArea(int x, int y) const
 	return -1;
 }
 
+void GameScene::TrySetSelectedEntity(Player* pEntity, int x, int y)
+{
+	if (pEntity->IsInside(x, y) == false)
+		return;
+
+	pEntitySelected = pEntity;
+
+}
+
+void GameScene::ThrowBall(Player* pEntity, int x, int y)
+{
+	if (pEntity->IsInside(x, y) == false)
+		return;
+
+	sf::Vector2f newPosition = pEntity->GetPosition();
+	pBall->SetPosition(newPosition.x, newPosition.y);
+
+}
+
 void GameScene::OnEvent(const sf::Event& event)
 {
 	if (event.type != sf::Event::EventType::MouseButtonPressed)
 		return;
 
-	int index = GetClickedArea(event.mouseButton.x, event.mouseButton.y);
+	if (event.mouseButton.button == sf::Mouse::Button::Left) {
+		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
+		{
+			TrySetSelectedEntity(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
+			TrySetSelectedEntity(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
+		}
+	}
 
-	if(index == -1)
-		return;
+	if (event.mouseButton.button == sf::Mouse::Button::Right)
+	{
+		if (pEntitySelected != nullptr)
+		{
+			pEntitySelected->GoToPosition(event.mouseButton.x, event.mouseButton.y, 100.f);
+		}
+	}
 
-	const AABB* clickedArea = &mAreas[index];
+	if (event.mouseButton.button == sf::Mouse::Button::Middle) {
 
-	int y = clickedArea->yMin + (clickedArea->yMax - clickedArea->yMin) / 2;
+		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
+		{
+			ThrowBall(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
+			ThrowBall(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
+		}
+	}
 
-	Zombie* pZombie = CreateEntity<Zombie>(25, sf::Color::Red);
-	pZombie->SetPosition(event.mouseButton.x, y, 0.5f, 0.5f);
-	pZombie->SetLane(index);
 
-	mLaneZombieCount[index]++;
-}
 
-bool GameScene::IsZombieInArea(int index) const
-{
-	_ASSERT(index >= 0 && index < 3);
-
-	return mLaneZombieCount[index] > 0;
-}
-
-void GameScene::OnDestroyZombie(int lane)
-{
-	_ASSERT(lane >= 0 && lane < 3);
-	if(mLaneZombieCount[lane] > 0)
-		return;
-
-	mLaneZombieCount[lane]--;
 }
