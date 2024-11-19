@@ -16,7 +16,6 @@ void GameScene::OnInitialize()
 
 	float ballRadius = 10.f;
 
-
 	float startX = 0;
 	float startY = 0;
 
@@ -69,11 +68,42 @@ void GameScene::OnInitialize()
 	
 	mAreas[1] = { 0, 240, 1280, 240 };
 	mAreas[2] = { 0, 480, 1280, 480 };
+
 }
 
 void GameScene::OnUpdate()
 {
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
+
+	if (pGreenTeam[0]->GetPosition().y > mAreas[1].yMin) {
+		pGreenTeam[0]->GoToPosition(pGreenTeam[0]->GetPosition().x, 240, 0.5f);
+		pGreenTeam[0]->SetPosition(pGreenTeam[0]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pGreenTeam[1]->GetPosition().y > mAreas[1].yMin) {
+		pGreenTeam[1]->GoToPosition(pGreenTeam[1]->GetPosition().x, 240, 0.5f);
+		pGreenTeam[1]->SetPosition(pGreenTeam[1]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pGreenTeam[2]->GetPosition().y < mAreas[1].yMin) {
+		pGreenTeam[2]->GoToPosition(pGreenTeam[2]->GetPosition().x, 240, 0.5f);
+		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pGreenTeam[2]->GetPosition().y > mAreas[2].yMin) {
+		pGreenTeam[2]->GoToPosition(pGreenTeam[2]->GetPosition().x, 480, 0.5f);
+		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pGreenTeam[3]->GetPosition().y < mAreas[2].yMin) {
+		pGreenTeam[3]->GoToPosition(pGreenTeam[3]->GetPosition().x, 480, 0.5f);
+		pGreenTeam[3]->SetPosition(pGreenTeam[3]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pGreenTeam[4]->GetPosition().y < mAreas[2].yMin) {
+		pGreenTeam[4]->GoToPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
+		pGreenTeam[4]->SetPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
+	}
 
 	if (ballPos.x < mAreas[0].xMin || ballPos.x > mAreas[0].xMax ||
 		ballPos.y < mAreas[0].yMin || ballPos.y > mAreas[0].yMax) {
@@ -113,7 +143,7 @@ void GameScene::OnUpdate()
 				circleCenterGreen.y + circleRadius * sin(angle2)
 			);
 
-			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::White);
+			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::Magenta);
 		}
 
 		float radiusRed = pRedTeam[i]->GetRadius();
@@ -135,7 +165,7 @@ void GameScene::OnUpdate()
 				circleCenterRed.y + circleRadius * sin(angle2)
 			);
 
-			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::White);
+			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::Magenta);
 		}
 	}
 
@@ -144,7 +174,7 @@ void GameScene::OnUpdate()
 	{
 		const AABB& aabb = mAreas[i];
 
-		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::Yellow);
+		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::White);
 	}
 }
 
