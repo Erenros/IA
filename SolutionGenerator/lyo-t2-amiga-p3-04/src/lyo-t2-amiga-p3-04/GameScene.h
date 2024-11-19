@@ -30,6 +30,11 @@ class GameScene : public Scene
 
 	Ball* pBall;
 
+	int mGreenTeamPoint = 0;
+	int mRedTeamPoint = 0;
+	int mRandBall = 2;
+	int mRandTeam = 1;
+
 public:
 	enum Tag
 	{
