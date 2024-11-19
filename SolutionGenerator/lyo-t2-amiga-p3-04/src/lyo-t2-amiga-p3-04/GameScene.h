@@ -39,7 +39,7 @@ public:
 		BALL
 	};
 
-	AABB mAreas[3];
+	AABB mAreas[5];
 
 private:
 	int GetClickedArea(int x, int y) const;

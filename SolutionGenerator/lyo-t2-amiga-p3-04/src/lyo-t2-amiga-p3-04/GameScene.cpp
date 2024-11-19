@@ -63,11 +63,14 @@ void GameScene::OnInitialize()
 
 	// zones des buts
 
-	mAreas[0] = { 100, 0, 1180, 720 };
+	//mAreas[0] = { 100, 0, 1180, 720 };
+	mAreas[0] = { 1180, 0, 1280, 720 };
+	mAreas[1] = { 0, 0, 100, 720 };
+	mAreas[2] = { 0, 0, 100, 720 }; // sert a rien a premiere vus mais permet d'avoir des lanes invisibles
 	// lane du terrain
 	
-	mAreas[1] = { 0, 240, 1280, 240 };
-	mAreas[2] = { 0, 480, 1280, 480 };
+	mAreas[3] = { 0, 240, 1280, 240 };
+	mAreas[4] = { 0, 480, 1280, 480 };
 
 }
 
@@ -75,40 +78,45 @@ void GameScene::OnUpdate()
 {
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
 
-	if (pGreenTeam[0]->GetPosition().y > mAreas[1].yMin) {
-		pGreenTeam[0]->GoToPosition(pGreenTeam[0]->GetPosition().x, 240, 0.5f);
+	// Pas depasser les lanes
+	if (pGreenTeam[0]->GetPosition().y > mAreas[3].yMin) {
 		pGreenTeam[0]->SetPosition(pGreenTeam[0]->GetPosition().x, 240, 0.5f);
 	}
 
-	if (pGreenTeam[1]->GetPosition().y > mAreas[1].yMin) {
-		pGreenTeam[1]->GoToPosition(pGreenTeam[1]->GetPosition().x, 240, 0.5f);
+	if (pGreenTeam[1]->GetPosition().y > mAreas[3].yMin) {
 		pGreenTeam[1]->SetPosition(pGreenTeam[1]->GetPosition().x, 240, 0.5f);
 	}
 
-	if (pGreenTeam[2]->GetPosition().y < mAreas[1].yMin) {
-		pGreenTeam[2]->GoToPosition(pGreenTeam[2]->GetPosition().x, 240, 0.5f);
+	if (pGreenTeam[2]->GetPosition().y < mAreas[3].yMin) {
 		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 240, 0.5f);
 	}
 
-	if (pGreenTeam[2]->GetPosition().y > mAreas[2].yMin) {
-		pGreenTeam[2]->GoToPosition(pGreenTeam[2]->GetPosition().x, 480, 0.5f);
+	if (pGreenTeam[2]->GetPosition().y > mAreas[4].yMin) {
 		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 480, 0.5f);
 	}
 
-	if (pGreenTeam[3]->GetPosition().y < mAreas[2].yMin) {
-		pGreenTeam[3]->GoToPosition(pGreenTeam[3]->GetPosition().x, 480, 0.5f);
+	if (pGreenTeam[3]->GetPosition().y < mAreas[4].yMin) {
 		pGreenTeam[3]->SetPosition(pGreenTeam[3]->GetPosition().x, 480, 0.5f);
 	}
 
-	if (pGreenTeam[4]->GetPosition().y < mAreas[2].yMin) {
-		pGreenTeam[4]->GoToPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
+	if (pGreenTeam[4]->GetPosition().y < mAreas[4].yMin) {
 		pGreenTeam[4]->SetPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
 	}
 
-	if (ballPos.x < mAreas[0].xMin || ballPos.x > mAreas[0].xMax ||
-		ballPos.y < mAreas[0].yMin || ballPos.y > mAreas[0].yMax) {
-		std::cout << "But" << std::endl;
-		ResetPositions();
+	for (int i = 0; i < 5; ++i) {
+			// Zone de but droite (mAreas[0])
+		if (pGreenTeam[i]->GetPosition().x <= mAreas[0].xMax && pGreenTeam[i]->GetPosition().x >= mAreas[0].xMin &&
+			ballPos.x <= mAreas[0].xMax && ballPos.x >= mAreas[0].xMin) {
+			std::cout << "Essai de l'equipe verte !" << std::endl;
+			ResetPositions();
+			break;
+			// Zone de but gauche (mAreas[1])
+		} else if (pRedTeam[i]->GetPosition().x <= mAreas[1].xMax && pRedTeam[i]->GetPosition().x >= mAreas[1].xMin &&
+			ballPos.x <= mAreas[1].xMax && ballPos.x >= mAreas[1].xMin) {
+			std::cout << "Essai de l'equipe rouge !" << std::endl;
+			ResetPositions();
+			break;
+		}
 	}
 
 	if (pEntitySelected != nullptr)
