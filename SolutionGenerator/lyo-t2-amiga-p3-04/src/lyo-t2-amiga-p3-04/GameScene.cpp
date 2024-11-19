@@ -74,32 +74,8 @@ void GameScene::OnInitialize()
 
 void GameScene::OnUpdate()
 {
+	Balancing();
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
-
-	// Pas depasser les lanes
-	if (pGreenTeam[0]->GetPosition().y > mAreas[2].yMin) {
-		pGreenTeam[0]->SetPosition(pGreenTeam[0]->GetPosition().x, 240, 0.5f);
-	}
-
-	if (pGreenTeam[1]->GetPosition().y > mAreas[2].yMin) {
-		pGreenTeam[1]->SetPosition(pGreenTeam[1]->GetPosition().x, 240, 0.5f);
-	}
-
-	if (pGreenTeam[2]->GetPosition().y < mAreas[2].yMin) {
-		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 240, 0.5f);
-	}
-
-	if (pGreenTeam[2]->GetPosition().y > mAreas[3].yMin) {
-		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 480, 0.5f);
-	}
-
-	if (pGreenTeam[3]->GetPosition().y < mAreas[3].yMin) {
-		pGreenTeam[3]->SetPosition(pGreenTeam[3]->GetPosition().x, 480, 0.5f);
-	}
-
-	if (pGreenTeam[4]->GetPosition().y < mAreas[3].yMin) {
-		pGreenTeam[4]->SetPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
-	}
 
 	for (int i = 0; i < 5; ++i) {
 			// Zone de but droite (mAreas[0])
@@ -130,6 +106,17 @@ void GameScene::OnUpdate()
 		float space = 10;
 	}
 
+
+	for (int i = 0; i < 4; i++)
+	{
+		const AABB& aabb = mAreas[i];
+
+		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::White);
+	}
+}
+
+void GameScene::Balancing()
+{
 	const float circleRadius = 50.f;
 	const int segments = 36;
 
@@ -180,12 +167,29 @@ void GameScene::OnUpdate()
 		}
 	}
 
+	// Pas depasser les lanes
+	if (pGreenTeam[0]->GetPosition().y > mAreas[2].yMin) {
+		pGreenTeam[0]->SetPosition(pGreenTeam[0]->GetPosition().x, 240, 0.5f);
+	}
 
-	for (int i = 0; i < 4; i++)
-	{
-		const AABB& aabb = mAreas[i];
+	if (pGreenTeam[1]->GetPosition().y > mAreas[2].yMin) {
+		pGreenTeam[1]->SetPosition(pGreenTeam[1]->GetPosition().x, 240, 0.5f);
+	}
 
-		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::White);
+	if (pGreenTeam[2]->GetPosition().y < mAreas[2].yMin) {
+		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pGreenTeam[2]->GetPosition().y > mAreas[3].yMin) {
+		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pGreenTeam[3]->GetPosition().y < mAreas[3].yMin) {
+		pGreenTeam[3]->SetPosition(pGreenTeam[3]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pGreenTeam[4]->GetPosition().y < mAreas[3].yMin) {
+		pGreenTeam[4]->SetPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
 	}
 }
 
