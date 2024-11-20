@@ -28,3 +28,7 @@ void Player::OnUpdate()
 void Player::OnCollision(Entity* pCollidedWith)
 {
 }
+sf::Vector2f Player::GetSpeed() const
+{
+	return PSpeed;
+}

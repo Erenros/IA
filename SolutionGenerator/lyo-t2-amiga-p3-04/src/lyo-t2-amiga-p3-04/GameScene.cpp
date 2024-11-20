@@ -22,34 +22,44 @@ void GameScene::OnInitialize()
 	// initialisation des joueurs verts
 	pGreenTeam[0] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[0]->SetPosition(width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pGreenTeam[0]->SetTag(GREEN_TEAM);
 
 	pGreenTeam[1] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[1]->SetPosition(width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pGreenTeam[1]->SetTag(GREEN_TEAM);
 
 	pGreenTeam[2] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[2]->SetPosition(width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pGreenTeam[2]->SetTag(GREEN_TEAM);
 
 	pGreenTeam[3] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[3]->SetPosition(width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pGreenTeam[3]->SetTag(GREEN_TEAM);
 
 	pGreenTeam[4] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f, 0.5f);
+	pGreenTeam[4]->SetTag(GREEN_TEAM);
 
 	// initialisation des joueurs rouges
 	pRedTeam[0] = CreateEntity<Player>(playerRadius, sf::Color::Red);
-	pRedTeam[0]->SetPosition(width - width * 0.05, height * 0.1, 0.5f, 0.5f);	
+	pRedTeam[0]->SetPosition(width - width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pRedTeam[0]->SetTag(RED_TEAM);
 
 	pRedTeam[1] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[1]->SetPosition(width - width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pRedTeam[1]->SetTag(RED_TEAM);
 
 	pRedTeam[2] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[2]->SetPosition(width - width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pRedTeam[2]->SetTag(RED_TEAM);
 
 	pRedTeam[3] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[3]->SetPosition(width - width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pRedTeam[3]->SetTag(RED_TEAM);
 
 	pRedTeam[4] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
+	pRedTeam[4]->SetTag(RED_TEAM);
 
 	// initialisation de la balle
 	pBall = CreateEntity<Ball>(ballRadius, sf::Color::Yellow);
@@ -89,8 +99,8 @@ void GameScene::OnUpdate()
 				// Attacher la balle au joueur
 				pBall->SetIsThrowing(false);
 				sf::Vector2f interceptPos = pBall->GetPosition(0.5f, 0.5f);
-				pBall->SetPosition(interceptPos.x, interceptPos.y, 0.5f, 0.5f);
-				break;
+				pBall->GoToPosition(interceptPos.x, interceptPos.y, 0.5f);
+			
 			}
 		}
 	}
@@ -303,34 +313,61 @@ void GameScene::TrySetSelectedEntity(Player* pEntity, int x, int y)
 
 void GameScene::ThrowBall(Player* pEntity, int x, int y)
 {
-	if (pEntity->IsInside(x, y) == false)
+	if (!pEntity->IsInside(x, y))  
 		return;
 
-	// Vérifier que le joueur qui reçoit la balle est derrière sur l'axe X
 	if (pEntitySelected != nullptr)
 	{
+		
 		sf::Vector2f currentPlayerPos = pEntitySelected->GetPosition(0.f, 0.f);
 		sf::Vector2f targetPlayerPos = pEntity->GetPosition(0.f, 0.f);
 
-		if (targetPlayerPos.x < currentPlayerPos.x)
+		bool isGreenTeam = pEntitySelected->IsTag(GREEN_TEAM); 
+
+		if (isGreenTeam)
 		{
-			pBall->SetPosition(currentPlayerPos.x, currentPlayerPos.y, 0.5f, 0.5f);
-			if (pBall->GoToPosition(x, y, 300.f))
+			// si equipe est green, X doit etre plus petit
+			if (targetPlayerPos.x < currentPlayerPos.x)
 			{
-				pBall->SetIsThrowing(true);
+				pBall->SetPosition(currentPlayerPos.x, currentPlayerPos.y, 0.5f, 0.5f);
+				if (pBall->GoToPosition(x, y, 300.f))  
+				{
+					pBall->SetIsThrowing(true); 
+				}
+				else
+				{
+					std::cout << "Impossible de lancer la balle." << std::endl;
+				}
 			}
 			else
 			{
-				std::cout << "Impossible de lancer la balle." << std::endl;
+				std::cout << "Le joueur n'est pas derrière." << std::endl;
 			}
 		}
 		else
 		{
-			std::cout << "Le joueur n'est pas derriere." << std::endl;
+			// si equipe = red X doit etre plus grand
+			if (targetPlayerPos.x > currentPlayerPos.x)
+			{
+				pBall->SetPosition(currentPlayerPos.x, currentPlayerPos.y, 0.5f, 0.5f);
+				if (pBall->GoToPosition(x, y, 300.f)) 
+				{
+					pBall->SetIsThrowing(true);  
+				}
+				else
+				{
+					std::cout << "Impossible de lancer la balle." << std::endl;
+				}
+			}
+			else
+			{
+				std::cout << "Le joueur n'est pas derrière." << std::endl;
+			}
 		}
 	}
-
 }
+
+
 
 void GameScene::OnEvent(const sf::Event& event)
 {
