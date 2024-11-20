@@ -14,8 +14,7 @@ void GameScene::OnInitialize()
 	float playerRadius = 30.f;
 	float playerHeight = playerRadius * 2;
 
-	float ballRadius = 15.f;
-
+	float ballRadius = 10.f;
 
 	float startX = 0;
 	float startY = 0;
@@ -28,7 +27,7 @@ void GameScene::OnInitialize()
 	pGreenTeam[1]->SetPosition(width * 0.18, height * 0.15, 0.5f, 0.5f);
 
 	pGreenTeam[2] = CreateEntity<Player>(playerRadius, sf::Color::Green);
-	pGreenTeam[2]->SetPosition(width * 0.5, height * 0.5, 0.5f, 0.5f);
+	pGreenTeam[2]->SetPosition(width * 0.25, height * 0.5, 0.5f, 0.5f);
 
 	pGreenTeam[3] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[3]->SetPosition(width * 0.18, height * 0.85, 0.5f, 0.5f);
@@ -53,7 +52,7 @@ void GameScene::OnInitialize()
 	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
 
 	// initialisation de la balle
-	pBall = CreateEntity<Ball>(ballRadius, sf::Color::White);
+	pBall = CreateEntity<Ball>(ballRadius, sf::Color::Yellow);
 
 	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);
 
@@ -62,101 +61,65 @@ void GameScene::OnInitialize()
 	pEntitySelected = nullptr;
 
 
-	// zones du terrain
-	for (int i = 0; i < 3; i++)
-	{
+	// zones des buts
 
-		int xMin = startX;
-		int yMin = startY;
-		int xMax = (i != 1) ? width * 0.1 : width * 0.9;
-		int yMax = height;
+	mAreas[0] = { 1180, 0, 1280, 720 };
+	mAreas[1] = { 0, 0, 100, 720 };
+	// lane du terrain
+	
+	mAreas[2] = { 0, 240, 1280, 240 };
+	mAreas[3] = { 0, 480, 1280, 480 };
 
-		mAreas[i] = { xMin, yMin, xMax, yMax };
-
-		startX += xMax;
-	}
 }
-//bool GameScene::CheckPlayerCollisions(Player* pPlayer)
-//{
-//	for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
-//	{
-//		if (pPlayer != pGreenTeam[i] && pPlayer->IsColliding(pGreenTeam[i]))
-//			return true;
-//	}
-//	for (size_t i = 0; i < sizeof(pRedTeam) / sizeof(pRedTeam)[0]; i++)
-//	{
-//		if (pPlayer != pRedTeam[i] && pPlayer->IsColliding(pRedTeam[i]))
-//			return true;
-//	}
-//	return false;
-//}
-bool GameScene::IsPositionAvailableForPlayer(Player* pPlayer, int x, int y)
-{
-	// Créer une copie du joueur pour vérifier la collision sans changer la position actuelle
-	sf::Vector2f newPosition(x, y);
-
-	// Créer une copie du joueur pour tester la nouvelle position
-	Player tempPlayer = *pPlayer;
-	tempPlayer.SetPosition(newPosition.x, newPosition.y);
-
-	// Vérifier les collisions avec les autres joueurs (y compris l'équipe adverse)
-	for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
-	{
-		if (pPlayer != pGreenTeam[i] && pPlayer->IsColliding(pGreenTeam[i]))
-			return false; // Collision détectée avec un joueur vert
-	}
-
-	for (size_t i = 0; i < sizeof(pRedTeam) / sizeof(pRedTeam)[0]; i++)
-	{
-		if (pPlayer != pRedTeam[i] && pPlayer->IsColliding(pRedTeam[i]))
-			return false; // Collision détectée avec un joueur rouge
-	}
-
-	return true; // Aucun chevauchement détecté
-}
-
-//void GameScene::OnUpdate()
-//{
-//
-//	if (pEntitySelected != nullptr)
-//	{
-//		sf::Vector2f position = pEntitySelected->GetPosition(0.f, 0.f);
-//		float radius = pEntitySelected->GetRadius();
-//		float space = 10;
-//		//Debug::DrawRectangle(position.x - space, position.y - space, radius * 2 + space * 2, radius * 2 + space * 2, sf::Color::Green);
-//	}
-//
-//	for (int i = 0; i < 3; i++)
-//	{
-//		const AABB& aabb = mAreas[i];
-//
-//		//Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::Yellow);
-//	}
-//}
 
 void GameScene::OnUpdate()
 {
-	// Mettre à jour le mouvement des joueurs
-	for (int i = 0; i < 10; i++) {
-		if (m_isPlayerMoving[i]) {
-			Player* pPlayer = (i < 5) ? pGreenTeam[i] : pRedTeam[i - 5];
-			if (pPlayer != nullptr) {
-				// Vérifier si le joueur est proche de sa destination et arrêter s'il l'a atteinte
-				sf::Vector2f currentPosition = pPlayer->GetPosition(0.5f, 0.5f);
-				float distance = std::sqrt(
-					(m_targetPosition[i].x - currentPosition.x) * (m_targetPosition[i].x - currentPosition.x) +
-					(m_targetPosition[i].y - currentPosition.y) * (m_targetPosition[i].y - currentPosition.y)
-				);
+	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
 
-				if (distance <= 1.0f) { // Arrêter le mouvement si proche de la destination
-					m_isPlayerMoving[i] = false;
-					pPlayer->SetPosition(m_targetPosition[i].x, m_targetPosition[i].y);  // Réglez la position finale
-				}
-				else {
-					// Utilisez GoToPosition pour déplacer le joueur progressivement
-					pPlayer->GoToPosition(m_targetPosition[i].x, m_targetPosition[i].y, 100.f);
-				}
-			}
+	// Pas depasser les lanes
+	if (pGreenTeam[0]->GetPosition().y > mAreas[2].yMin) {
+		pGreenTeam[0]->SetPosition(pGreenTeam[0]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pGreenTeam[1]->GetPosition().y > mAreas[2].yMin) {
+		pGreenTeam[1]->SetPosition(pGreenTeam[1]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pGreenTeam[2]->GetPosition().y < mAreas[2].yMin) {
+		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pGreenTeam[2]->GetPosition().y > mAreas[3].yMin) {
+		pGreenTeam[2]->SetPosition(pGreenTeam[2]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pGreenTeam[3]->GetPosition().y < mAreas[3].yMin) {
+		pGreenTeam[3]->SetPosition(pGreenTeam[3]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pGreenTeam[4]->GetPosition().y < mAreas[3].yMin) {
+		pGreenTeam[4]->SetPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
+	}
+
+	for (int i = 0; i < 5; ++i) {
+			// Zone de but droite (mAreas[0])
+		if (pGreenTeam[i]->GetPosition().x <= mAreas[0].xMax && pGreenTeam[i]->GetPosition().x >= mAreas[0].xMin &&
+			ballPos.x <= mAreas[0].xMax && ballPos.x >= mAreas[0].xMin) {
+			std::cout << "Essai de l'equipe verte !" << std::endl;
+			mGreenTeamPoint += 5;
+			std::cout << "Point de l'équipe verte: " << mGreenTeamPoint << std::endl;
+			std::cout << "Point de l'équipe rouge: " << mRedTeamPoint << std::endl;
+			ResetPositions();
+			break;
+			// Zone de but gauche (mAreas[1])
+		} else if (pRedTeam[i]->GetPosition().x <= mAreas[1].xMax && pRedTeam[i]->GetPosition().x >= mAreas[1].xMin &&
+			ballPos.x <= mAreas[1].xMax && ballPos.x >= mAreas[1].xMin) {
+			std::cout << "Essai de l'equipe rouge !" << std::endl;
+			mRedTeamPoint += 5;
+			std::cout << "Point de l'équipe verte: " << mGreenTeamPoint << std::endl;
+			std::cout << "Point de l'équipe rouge: " << mRedTeamPoint << std::endl;
+			ResetPositions();
+			break;
 		}
 	}
 
@@ -165,20 +128,70 @@ void GameScene::OnUpdate()
 		sf::Vector2f position = pEntitySelected->GetPosition(0.f, 0.f);
 		float radius = pEntitySelected->GetRadius();
 		float space = 10;
-		//Debug::DrawRectangle(position.x - space, position.y - space, radius * 2 + space * 2, radius * 2 + space * 2, sf::Color::Green);
 	}
 
-	for (int i = 0; i < 3; i++)
+	const float circleRadius = 50.f;
+	const int segments = 36;
+
+	for (int i = 0; i < 5; i++)
+	{
+		float radiusGreen = pGreenTeam[i]->GetRadius();
+		sf::Vector2f playerPosGreen = pGreenTeam[i]->GetPosition(0.f, 0.f);
+		sf::Vector2f circleCenterGreen = sf::Vector2f(playerPosGreen.x + radiusGreen, playerPosGreen.y + radiusGreen);
+
+		for (int j = 0; j < segments; j++)
+		{
+			float angle1 = (j * 2 * 3.14159265359f) / segments;
+			float angle2 = ((j + 1) * 2 * 3.14159265359f) / segments;
+
+			sf::Vector2f point1(
+				circleCenterGreen.x + circleRadius * cos(angle1),
+				circleCenterGreen.y + circleRadius * sin(angle1)
+			);
+
+			sf::Vector2f point2(
+				circleCenterGreen.x + circleRadius * cos(angle2),
+				circleCenterGreen.y + circleRadius * sin(angle2)
+			);
+
+			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::Magenta);
+		}
+
+		float radiusRed = pRedTeam[i]->GetRadius();
+		sf::Vector2f playerPosRed = pRedTeam[i]->GetPosition(0.f, 0.f);
+		sf::Vector2f circleCenterRed = sf::Vector2f(playerPosRed.x + radiusRed, playerPosRed.y + radiusRed);
+
+		for (int j = 0; j < segments; j++)
+		{
+			float angle1 = (j * 2 * 3.14159265359f) / segments;
+			float angle2 = ((j + 1) * 2 * 3.14159265359f) / segments;
+
+			sf::Vector2f point1(
+				circleCenterRed.x + circleRadius * cos(angle1),
+				circleCenterRed.y + circleRadius * sin(angle1)
+			);
+
+			sf::Vector2f point2(
+				circleCenterRed.x + circleRadius * cos(angle2),
+				circleCenterRed.y + circleRadius * sin(angle2)
+			);
+
+			Debug::DrawLine(point1.x, point1.y, point2.x, point2.y, sf::Color::Magenta);
+		}
+	}
+
+
+	for (int i = 0; i < 4; i++)
 	{
 		const AABB& aabb = mAreas[i];
 
-		//Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::Yellow);
+		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::White);
 	}
 }
 
 int GameScene::GetClickedArea(int x, int y) const
 {
-	for (int i = 0; i < 3; i++)
+	for (int i = 0; i < 4; i++)
 	{
 		const AABB* aabb = &mAreas[i];
 
@@ -207,48 +220,6 @@ void GameScene::ThrowBall(Player* pEntity, int x, int y)
 	pBall->SetPosition(newPosition.x, newPosition.y);
 
 }
-void GameScene::MovePlayerToPosition(Player* pPlayer, int x, int y, float speed)
-{
-	// Obtenez la position actuelle du joueur
-	sf::Vector2f currentPos = pPlayer->GetPosition(0.5f, 0.5f); // Position actuelle
-	sf::Vector2f direction(x - currentPos.x, y - currentPos.y); // Direction vers la cible
-
-	float distance = std::sqrt(direction.x * direction.x + direction.y * direction.y); // Calcul de la distance totale
-	if (distance == 0) return; // Si déjà à la destination
-
-	// Normalisez la direction
-	direction /= distance;
-
-	// Vitesse de déplacement par étape (en fonction du frame rate)
-	float stepSize = speed * 0.016f; // 16 ms pour un mouvement plus fluide (60 FPS)
-
-	// Déplacer progressivement jusqu'à la destination ou jusqu'à ce que la position soit invalide
-	while (distance > stepSize)
-	{
-		// Calculer la nouvelle position après un petit pas
-		sf::Vector2f newPosition = currentPos + direction * stepSize;
-
-		// Vérifier si cette nouvelle position est valide
-		if (IsPositionAvailableForPlayer(pPlayer, newPosition.x, newPosition.y))
-		{
-			// Si aucune collision, mettre à jour la position
-			pPlayer->SetPosition(newPosition.x, newPosition.y);
-			currentPos = newPosition; // Mettre à jour la position actuelle
-			distance -= stepSize; // Réduire la distance restante
-		}
-		else
-		{
-			// Si une collision est détectée, arrêter le mouvement avant la collision
-			break;
-		}
-	}
-
-	// Finalement, assurez-vous que le joueur se trouve exactement à la destination si possible
-	if (distance <= stepSize)
-	{
-		pPlayer->SetPosition(x, y);
-	}
-}
 
 void GameScene::OnEvent(const sf::Event& event)
 {
@@ -256,7 +227,8 @@ void GameScene::OnEvent(const sf::Event& event)
 		return;
 
 	if (event.mouseButton.button == sf::Mouse::Button::Left) {
-		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++) {
+		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
+		{
 			TrySetSelectedEntity(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
 			TrySetSelectedEntity(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
 		}
@@ -266,35 +238,54 @@ void GameScene::OnEvent(const sf::Event& event)
 	{
 		if (pEntitySelected != nullptr)
 		{
-			// Définir la position cible pour le joueur sélectionné
-			sf::Vector2f targetPos(event.mouseButton.x, event.mouseButton.y);
-			if (IsPositionAvailableForPlayer(pEntitySelected, targetPos.x, targetPos.y))
-			{
-				// Trouver l'index du joueur sélectionné (vert ou rouge)
-				int index = -1;
-				for (int i = 0; i < 5; i++) {
-					if (pGreenTeam[i] == pEntitySelected) {
-						index = i;
-						break;
-					}
-					if (pRedTeam[i] == pEntitySelected) {
-						index = i + 5;
-						break;
-					}
-				}
-
-				if (index != -1) {
-					m_targetPosition[index] = targetPos;  // Enregistrer la destination
-					m_isPlayerMoving[index] = true;        // Commencer à déplacer le joueur
-				}
-			}
+			pEntitySelected->GoToPosition(event.mouseButton.x, event.mouseButton.y, 100.f);
 		}
 	}
 
 	if (event.mouseButton.button == sf::Mouse::Button::Middle) {
-		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++) {
+		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
+		{
 			ThrowBall(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
 			ThrowBall(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
 		}
 	}
 }
+void GameScene::ResetPositions()
+{
+	int width = GetWindowWidth();
+	int height = GetWindowHeight();
+
+	pGreenTeam[0]->SetSpeed(0.0f);
+	pGreenTeam[0]->SetPosition(width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pGreenTeam[1]->SetSpeed(0.0f);
+	pGreenTeam[1]->SetPosition(width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pGreenTeam[2]->SetSpeed(0.0f);
+	pGreenTeam[2]->SetPosition(width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pGreenTeam[3]->SetSpeed(0.0f);
+	pGreenTeam[3]->SetPosition(width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pGreenTeam[4]->SetSpeed(0.0f);
+	pGreenTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f, 0.5f);
+
+	pRedTeam[0]->SetSpeed(0.0f);
+	pRedTeam[0]->SetPosition(width - width * 0.05, height * 0.1, 0.5f, 0.5f);
+	pRedTeam[1]->SetSpeed(0.0f);
+	pRedTeam[1]->SetPosition(width - width * 0.18, height * 0.15, 0.5f, 0.5f);
+	pRedTeam[2]->SetSpeed(0.0f);
+	pRedTeam[2]->SetPosition(width - width * 0.25, height * 0.5, 0.5f, 0.5f);
+	pRedTeam[3]->SetSpeed(0.0f);
+	pRedTeam[3]->SetPosition(width - width * 0.18, height * 0.85, 0.5f, 0.5f);
+	pRedTeam[4]->SetSpeed(0.0f);
+	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
+
+	mRandBall = std::rand() % 5;
+	mRandTeam = std::rand() % 2;
+	if (mRandTeam == 1) {
+		sf::Vector2f posBall = pGreenTeam[mRandBall]->GetPosition(0.5f, 0.5f);
+		pBall->SetPosition(posBall.x, posBall.y);
+	}
+	else {
+		sf::Vector2f posBall = pRedTeam[mRandBall]->GetPosition(0.5f, 0.5f);
+		pBall->SetPosition(posBall.x, posBall.y);
+	}
+}
+

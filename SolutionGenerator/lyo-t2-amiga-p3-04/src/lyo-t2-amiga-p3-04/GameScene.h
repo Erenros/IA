@@ -30,6 +30,11 @@ class GameScene : public Scene
 
 	Ball* pBall;
 
+	int mGreenTeamPoint = 0;
+	int mRedTeamPoint = 0;
+	int mRandBall = 2;
+	int mRandTeam = 1;
+
 public:
 	enum Tag
 	{
@@ -39,7 +44,7 @@ public:
 		BALL
 	};
 
-	AABB mAreas[3];
+	AABB mAreas[5];
 
 private:
 	int GetClickedArea(int x, int y) const;
@@ -55,6 +60,7 @@ public:
 	void OnEvent(const sf::Event& event) override;
 	bool IsPositionAvailableForPlayer(Player* pPlayer, int x, int y);
 	void OnUpdate() override;
+	void ResetPositions();
 
 };
 
