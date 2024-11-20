@@ -12,7 +12,7 @@ int main()
 {
     GameManager* pInstance = GameManager::Get();
 
-	pInstance->CreateWindow(1280, 720, "GameScene");
+	pInstance->CreateWindow(1280, 720, "Rugby");
 	
 	pInstance->LaunchScene<GameScene>();
 
