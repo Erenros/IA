@@ -22,9 +22,40 @@ const char* Player::GetStateName(State state) const
 
 void Player::OnUpdate()
 {
-	//mStateMachine.Update();
+    switch (mStateMachine.GetCurrentState())
+    {
+    case Idle:
+        // Fait rien lol
+        break;
+
+    case Passing:
+        // Passe la balle
+        break;
+
+    case Scoring:
+        // Veux marquer un but
+        break;
+
+    case Following:
+        // Suis le joueur qui as la balle
+        break;
+
+    case Intercepting:
+        // Veux intercepter la balle
+        break;
+
+    default:
+        break;
+    }
 }
 
 void Player::OnCollision(Entity* pCollidedWith)
 {
+	if (mStateMachine.GetCurrentState() == Intercepting)
+	{
+		// Logique d'interception
+	}
+
+	// Appel de la collision de la classe de base
+	Entity::OnCollision(pCollidedWith);
 }

@@ -5,27 +5,27 @@
 
 class Player : public Entity {
 
-	StateMachine<Player> mStateMachine;
+    StateMachine<Player> mStateMachine;
 
-	enum State
-	{
-		Idle,
-		Passing,
-		Scoring,
-		Following,
-		Intercepting,
+    enum State
+    {
+        Idle,
+        Passing,
+        Scoring,
+        Following,
+        Intercepting,
 
-		Count
-	};
+        Count
+    };
 
-	bool mHasBall = false;
+    bool mHasBall = false;
 
 public:
-	Player(float radius, const sf::Color& color);
+    Player(float radius, const sf::Color& color);
 
-	const char* GetStateName(State state) const;
+    const char* GetStateName(State state) const;
 
 protected:
-	void OnUpdate() override;
-	void OnCollision(Entity* pCollidedWith) override;
+    void OnUpdate() override;
+    void OnCollision(Entity* pCollidedWith) override;
 };

@@ -89,7 +89,7 @@ void GameScene::OnUpdate()
 				// Attacher la balle au joueur
 				pBall->SetIsThrowing(false);
 				sf::Vector2f interceptPos = pBall->GetPosition(0.5f, 0.5f);
-				pBall->SetPosition(interceptPos.x, interceptPos.y, 0.5f, 0.5f);
+				pBall->GoToPosition(interceptPos.x, interceptPos.y, 0.5f);
 				break;
 			}
 		}
@@ -208,6 +208,30 @@ void GameScene::Balancing()
 
 	if (pGreenTeam[4]->GetPosition().y < mAreas[3].yMin) {
 		pGreenTeam[4]->SetPosition(pGreenTeam[4]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pRedTeam[0]->GetPosition().y > mAreas[2].yMin) {
+		pRedTeam[0]->SetPosition(pRedTeam[0]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pRedTeam[1]->GetPosition().y > mAreas[2].yMin) {
+		pRedTeam[1]->SetPosition(pRedTeam[1]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pRedTeam[2]->GetPosition().y < mAreas[2].yMin) {
+		pRedTeam[2]->SetPosition(pRedTeam[2]->GetPosition().x, 240, 0.5f);
+	}
+
+	if (pRedTeam[2]->GetPosition().y > mAreas[3].yMin) {
+		pRedTeam[2]->SetPosition(pRedTeam[2]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pRedTeam[3]->GetPosition().y < mAreas[3].yMin) {
+		pRedTeam[3]->SetPosition(pRedTeam[3]->GetPosition().x, 480, 0.5f);
+	}
+
+	if (pRedTeam[4]->GetPosition().y < mAreas[3].yMin) {
+		pRedTeam[4]->SetPosition(pRedTeam[4]->GetPosition().x, 480, 0.5f);
 	}
 }
 
