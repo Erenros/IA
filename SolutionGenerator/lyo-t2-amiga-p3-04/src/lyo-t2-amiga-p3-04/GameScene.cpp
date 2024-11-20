@@ -92,15 +92,16 @@ void GameScene::OnUpdate()
 		// Vérifier les collisions avec les joueurs pour savoir si la balle a été attrapée
 		for (int i = 0; i < 5; ++i)
 		{
-			if (pBall->IsColliding(pGreenTeam[i]) || pBall->IsColliding(pRedTeam[i]))
-			{
-				std::cout << "Balle attrapee par le man!" << std::endl;
-
-				// Attacher la balle au joueur
+			if (pBall->IsColliding(pGreenTeam[i])) {
+				std::cout << "Le joueur vert " << i << " a la balle !" << std::endl;
 				pBall->SetIsThrowing(false);
-				sf::Vector2f interceptPos = pBall->GetPosition(0.5f, 0.5f);
-				pBall->GoToPosition(interceptPos.x, interceptPos.y, 0.5f);
-			
+				pGreenTeam[i]->SetHasBall(true);  // Utilisation du setter pour donner la balle
+			}
+
+			if (pBall->IsColliding(pRedTeam[i])) {
+				std::cout << "Le joueur rouge " << i << " a la balle !" << std::endl;
+				pBall->SetIsThrowing(false);
+				pRedTeam[i]->SetHasBall(true);  // Utilisation du setter pour donner la balle
 			}
 		}
 	}
@@ -386,7 +387,7 @@ void GameScene::OnEvent(const sf::Event& event)
 	{
 		if (pEntitySelected != nullptr)
 		{
-			pEntitySelected->GoToPosition(event.mouseButton.x, event.mouseButton.y, 100.f);
+			pEntitySelected->GoToPosition(event.mouseButton.x, event.mouseButton.y);
 		}
 	}
 
@@ -439,5 +440,6 @@ void GameScene::ResetPositions()
 		sf::Vector2f posBall = pRedTeam[mRandBall]->GetPosition(0.5f, 0.5f);
 		pBall->SetPosition(posBall.x, posBall.y);
 	}
+
 }
 

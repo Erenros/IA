@@ -30,6 +30,8 @@ class GameScene : public Scene
 
 	Ball* pBall;
 
+	Player* pBallOwner = nullptr;
+
 	int mGreenTeamPoint = 0;
 	int mRedTeamPoint = 0;
 	int mRandBall = 2;

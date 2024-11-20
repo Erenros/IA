@@ -1,34 +1,51 @@
-//#pragma once
+#pragma once
+
+#include "Action.h"
+#include "Player.h"
+
+class Player;
+
+class PlayerAction_Idle : public Action<Player>
+{
+public:
+    void Start(Player* pPlayer) override;
+    void Update(Player* pPlayer) override;
+    void End(Player* pPlayer) override;
+};
 //
-//#include "Action.h"
-//#include "Plant.h"
+//class PlayerAction_Passing : public Action<Player>
+//{
+//    float mPassTimer = 0.0f;  // Timer pour gérer le temps de passe
 //
-//class PlantAction_Idle : public Action<Plant>
+//public:
+//    void Start(Player* pPlayer) override;
+//    void Update(Player* pPlayer) override;
+//    void End(Player* pPlayer) override;
+//};
+
+class PlayerAction_Scoring : public Action<Player>
+{
+    float mBoostTimer = 0.0f;
+public:
+    void Start(Player* pPlayer) override;
+    void Update(Player* pPlayer) override;
+    void End(Player* pPlayer) override;
+
+    friend Player;
+};
+
+//class PlayerAction_Following : public Action<Player>
 //{
 //public:
-//	void Start(Plant* pPlant) override {}
-//	void Update(Plant* pPlant) override {}
-//	void End(Plant* pPlant) override {}
+//    void Start(Player* pPlayer) override {}
+//    void Update(Player* pPlayer) override;
+//    void End(Player* pPlayer) override {}
 //};
 //
-//class PlantAction_Shooting : public Action<Plant>
+//class PlayerAction_Intercepting : public Action<Player>
 //{
-//	float mShootTimer = 0.0f;
-//
 //public:
-//	void Start(Plant* pPlant) override;
-//	void Update(Plant* pPlant) override;
-//	void End(Plant* pPlant) override;
-//};
-//
-//class PlantAction_Reloading : public Action<Plant>
-//{
-//	float mReloadTimer = 0.0f;
-//
-//public:
-//	void Start(Plant* pPlant) override;
-//	void Update(Plant* pPlant) override;
-//	void End(Plant* pPlant) override {};
-//
-//	friend Plant;
+//    void Start(Player* pPlayer) override {}
+//    void Update(Player* pPlayer) override;
+//    void End(Player* pPlayer) override {}
 //};

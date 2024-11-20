@@ -1,10 +1,108 @@
 #include "Player.h"
 #include "GameScene.h"
 
+#include "PlayerAction.h"
+#include "PlayerCondition.h"
+
 Player::Player(float radius, const sf::Color& color) : Entity(radius, color), mStateMachine(this, State::Count)
 {
+    // IDLE (Attente ou sans balle)
+    {
+        Behaviour<Player>* pIdle = mStateMachine.CreateBehaviour(State::Idle);
+        pIdle->AddAction(new PlayerAction_Idle());
 
-	SetTag(GameScene::Tag::PLAYER);
+        //-> SCORING
+        {
+            auto transition = pIdle->CreateTransition(State::Scoring);
+
+            auto condition = transition->AddCondition<PlayerCondition_HasNoBall>();
+            condition->expected = false;
+        }
+        //-> FOLLOWING
+        {
+            auto transitionToScoring = pIdle->CreateTransition(State::Following);
+            transitionToScoring->AddCondition<PlayerCondition_HasNoBall>();
+        }
+        //-> INTERCEPTING
+        {
+            auto transition = pIdle->CreateTransition(State::Following);
+            auto condition1= transition->AddCondition<PlayerCondition_HasNoBall>();
+            condition1->expected = false;
+        }
+    }
+
+    // PASSING (Le joueur passe la balle)
+    {
+        Behaviour<Player>* pPassing = mStateMachine.CreateBehaviour(State::Passing);
+        pPassing->AddAction(new PlayerAction_Idle());
+        //-> FOLLOWING
+        {
+            auto transitionToScoring = pPassing->CreateTransition(State::Following);
+            transitionToScoring->AddCondition<PlayerCondition_HasNoBall>();
+        }
+        //-> INTERCEPTING
+        {
+            auto transition = pPassing->CreateTransition(State::Following);
+            auto condition = transition->AddCondition<PlayerCondition_HasNoBall>();
+            condition->expected = false;
+        }
+    }
+
+    // SCORING (Le joueur tente de marquer)
+    {
+        Behaviour<Player>* pScoring = mStateMachine.CreateBehaviour(State::Scoring);
+        pScoring->AddAction(new PlayerAction_Scoring());
+
+        //-> INTERCEPTING
+        {
+        auto transition = pScoring->CreateTransition(State::Following);
+        auto condition = transition->AddCondition<PlayerCondition_HasNoBall>();
+        condition->expected = false;
+        }
+        //-> FOLLOWING
+        {
+            auto transitionToScoring = pScoring->CreateTransition(State::Following);
+            transitionToScoring->AddCondition<PlayerCondition_HasNoBall>();
+        }
+    }
+
+    // FOLLOWING (Le coéquipier suit le joueur porteur de balle)
+    {
+        Behaviour<Player>* pFollowing = mStateMachine.CreateBehaviour(State::Following);
+        pFollowing->AddAction(new PlayerAction_Scoring());
+        //-> SCORING
+        {
+            auto transition = pFollowing->CreateTransition(State::Scoring);
+
+            auto condition = transition->AddCondition<PlayerCondition_HasNoBall>();
+            condition->expected = false;
+        }
+        //-> INTERCEPTING
+        {
+            auto transitionToScoring = pFollowing->CreateTransition(State::Intercepting);
+            transitionToScoring->AddCondition<PlayerCondition_HasNoBall>();
+        }
+    }
+
+    // INTERCEPTING (L'adversaire tente d'intercepter la passe)
+    {
+        Behaviour<Player>* pIntercepting = mStateMachine.CreateBehaviour(State::Intercepting);
+        pIntercepting->AddAction(new PlayerAction_Scoring());
+        //-> SCORING
+        {
+            auto transition = pIntercepting->CreateTransition(State::Scoring);
+
+            auto condition = transition->AddCondition<PlayerCondition_HasNoBall>();
+            condition->expected = false;
+        }
+        //-> FOLLOWING
+        {
+            auto transitionToScoring = pIntercepting->CreateTransition(State::Following);
+            transitionToScoring->AddCondition<PlayerCondition_HasNoBall>();
+        }
+    }
+
+	mStateMachine.SetState(State::Scoring);
 }
 
 const char* Player::GetStateName(State state) const
@@ -22,40 +120,15 @@ const char* Player::GetStateName(State state) const
 
 void Player::OnUpdate()
 {
-    switch (mStateMachine.GetCurrentState())
-    {
-    case Idle:
-        // Fait rien lol
-        break;
+	const sf::Vector2f& position = GetPosition();
+	const char* stateName = GetStateName((Player::State)mStateMachine.GetCurrentState());
 
-    case Passing:
-        // Passe la balle
-        break;
+	//Debug::DrawText(position.x, position.y - 50, stateName, 0.5f, 0.5f, sf::Color::Red);
 
-    case Scoring:
-        // Veux marquer un but
-        break;
-
-    case Following:
-        // Suis le joueur qui as la balle
-        break;
-
-    case Intercepting:
-        // Veux intercepter la balle
-        break;
-
-    default:
-        break;
-    }
+	mStateMachine.Update();
 }
 
 void Player::OnCollision(Entity* pCollidedWith)
 {
-	if (mStateMachine.GetCurrentState() == Intercepting)
-	{
-		// Logique d'interception
-	}
 
-	// Appel de la collision de la classe de base
-	Entity::OnCollision(pCollidedWith);
 }
