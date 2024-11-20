@@ -77,6 +77,24 @@ void GameScene::OnUpdate()
 	Balancing();
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
 
+	if (pBall->IsThrowing())
+	{
+		// Vérifier les collisions avec les joueurs pour savoir si la balle a été attrapée
+		for (int i = 0; i < 5; ++i)
+		{
+			if (pBall->IsColliding(pGreenTeam[i]) || pBall->IsColliding(pRedTeam[i]))
+			{
+				std::cout << "Balle attrapee par le man!" << std::endl;
+
+				// Attacher la balle au joueur
+				pBall->SetIsThrowing(false);
+				sf::Vector2f interceptPos = pBall->GetPosition(0.5f, 0.5f);
+				pBall->SetPosition(interceptPos.x, interceptPos.y, 0.5f, 0.5f);
+				break;
+			}
+		}
+	}
+
 	for (int i = 0; i < 5; ++i) {
 			// Zone de but droite (mAreas[0])
 		if (pGreenTeam[i]->GetPosition().x <= mAreas[0].xMax && pGreenTeam[i]->GetPosition().x >= mAreas[0].xMin &&
@@ -220,8 +238,29 @@ void GameScene::ThrowBall(Player* pEntity, int x, int y)
 	if (pEntity->IsInside(x, y) == false)
 		return;
 
-	sf::Vector2f newPosition = pEntity->GetPosition();
-	pBall->SetPosition(newPosition.x, newPosition.y);
+	// Vérifier que le joueur qui reçoit la balle est derrière sur l'axe X
+	if (pEntitySelected != nullptr)
+	{
+		sf::Vector2f currentPlayerPos = pEntitySelected->GetPosition(0.f, 0.f);
+		sf::Vector2f targetPlayerPos = pEntity->GetPosition(0.f, 0.f);
+
+		if (targetPlayerPos.x < currentPlayerPos.x)
+		{
+			pBall->SetPosition(currentPlayerPos.x, currentPlayerPos.y, 0.5f, 0.5f);
+			if (pBall->GoToPosition(x, y, 300.f))
+			{
+				pBall->SetIsThrowing(true);
+			}
+			else
+			{
+				std::cout << "Impossible de lancer la balle." << std::endl;
+			}
+		}
+		else
+		{
+			std::cout << "Le joueur n'est pas derriere." << std::endl;
+		}
+	}
 
 }
 
@@ -247,12 +286,16 @@ void GameScene::OnEvent(const sf::Event& event)
 	}
 
 	if (event.mouseButton.button == sf::Mouse::Button::Middle) {
-		for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam)[0]; i++)
-		{
-			ThrowBall(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
-			ThrowBall(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
-		}
-	}
+        if (pEntitySelected != nullptr)
+        {
+            for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam[0]); i++)
+            {
+                // Appeler ThrowBall pour chaque joueur
+                ThrowBall(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
+                ThrowBall(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
+            }
+        }
+    }
 }
 void GameScene::ResetPositions()
 {

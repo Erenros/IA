@@ -4,16 +4,15 @@
 #include "StateMachine.h"
 
 class Ball : public Entity {
-
 public:
-	Ball(float radius, const sf::Color& color);
+    Ball(float radius, const sf::Color& color);
 
-	void SetIsThrowing(bool isThrowing) { mIsThrowing = isThrowing; }
-
+    void SetIsThrowing(bool isThrowing);
+    bool IsThrowing() const;
 protected:
-	void OnUpdate() override;
-	void OnCollision(Entity* pCollidedWith) override;
+    void OnUpdate() override;
+    void OnCollision(Entity* pCollidedWith) override;
 
 private:
-	bool mIsThrowing = false;
+    bool mIsThrowing = false;
 };
