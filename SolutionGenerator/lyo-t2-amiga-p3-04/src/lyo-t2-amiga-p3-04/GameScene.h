@@ -60,6 +60,7 @@ public:
 	void OnEvent(const sf::Event& event) override;
 	bool IsPositionAvailableForPlayer(Player* pPlayer, int x, int y);
 	void OnUpdate() override;
+	void Balancing();
 	void ResetPositions();
 
 };
