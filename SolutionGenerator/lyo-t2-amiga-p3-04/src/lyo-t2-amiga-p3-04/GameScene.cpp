@@ -94,7 +94,7 @@ void GameScene::OnUpdate()
 		{
 			if (pBall->IsColliding(pGreenTeam[i]) || pBall->IsColliding(pRedTeam[i]))
 			{
-				std::cout << "Balle attrapee par le man!" << std::endl;
+				std::cout << "Balle attrapee par " << (pGreenTeam[i]->IsTag(GREEN_TEAM) ? "equipe verte" : "quipe rouge") << "!" << std::endl;
 
 				// Attacher la balle au joueur
 				pBall->SetIsThrowing(false);
