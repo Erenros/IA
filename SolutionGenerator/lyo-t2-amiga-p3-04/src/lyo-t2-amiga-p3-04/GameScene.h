@@ -52,14 +52,15 @@ private:
 	void ThrowBall(Player* pEntity, int x, int y);
 	sf::Vector2f m_targetPosition[10];  // Pour suivre la destination de chaque joueur (supposons 10 joueurs max)
 	bool m_isPlayerMoving[10];          // Pour suivre si un joueur est en mouvement
-	void MovePlayerToPosition(Player* pPlayer, int x, int y, float speed);
+	//void MovePlayerToPosition(Player* pPlayer, int x, int y, float speed);
 
 
 public:
 	void OnInitialize() override;
 	void OnEvent(const sf::Event& event) override;
-	bool IsPositionAvailableForPlayer(Player* pPlayer, int x, int y);
+	//bool IsPositionAvailableForPlayer(Player* pPlayer, int x, int y);
 	void OnUpdate() override;
+	void HandlePlayerCollision(Player* pPlayer1, Player* pPlayer2);
 	void Balancing();
 	void ResetPositions();
 

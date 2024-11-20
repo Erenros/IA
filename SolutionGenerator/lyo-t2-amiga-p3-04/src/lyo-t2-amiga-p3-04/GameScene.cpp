@@ -95,8 +95,57 @@ void GameScene::OnUpdate()
 		}
 	}
 
+	// Gérer les collisions entre joueurs
+	const int maxIterations = 10;  // Limiter le nombre de fois où les collisions sont vérifiées
+	int iterations = 0;
+	bool collisionDetected = true;
+
+	while (collisionDetected && iterations < maxIterations)
+	{
+		collisionDetected = false;
+
+		// Gérer les collisions entre les joueurs de la même équipe et les joueurs adverses
+		for (int i = 0; i < 5; ++i)
+		{
+			// Collision entre les joueurs de la même équipe verte
+			for (int j = i + 1; j < 5; ++j)
+			{
+				if (pGreenTeam[i]->IsColliding(pGreenTeam[j]))
+				{
+					HandlePlayerCollision(pGreenTeam[i], pGreenTeam[j]);
+					collisionDetected = true;
+				}
+			}
+
+			// Collision entre les joueurs de la même équipe rouge
+			for (int j = i + 1; j < 5; ++j)
+			{
+				if (pRedTeam[i]->IsColliding(pRedTeam[j]))
+				{
+					HandlePlayerCollision(pRedTeam[i], pRedTeam[j]);
+					collisionDetected = true;
+				}
+			}
+
+			// Collision entre joueurs des équipes adverses (verte et rouge)
+			for (int j = 0; j < 5; ++j)
+			{
+				if (pGreenTeam[i]->IsColliding(pRedTeam[j]))
+				{
+					HandlePlayerCollision(pGreenTeam[i], pRedTeam[j]);
+					collisionDetected = true;
+				}
+			}
+		}
+
+		// Augmenter le nombre d'itérations pour limiter la boucle
+		iterations++;
+	}
+
+	
+	// Zone de but et autres contrôles
 	for (int i = 0; i < 5; ++i) {
-			// Zone de but droite (mAreas[0])
+		// Zone de but droite (mAreas[0])
 		if (pGreenTeam[i]->GetPosition().x <= mAreas[0].xMax && pGreenTeam[i]->GetPosition().x >= mAreas[0].xMin &&
 			ballPos.x <= mAreas[0].xMax && ballPos.x >= mAreas[0].xMin) {
 			std::cout << "Essai de l'equipe verte !" << std::endl;
@@ -106,7 +155,8 @@ void GameScene::OnUpdate()
 			ResetPositions();
 			break;
 			// Zone de but gauche (mAreas[1])
-		} else if (pRedTeam[i]->GetPosition().x <= mAreas[1].xMax && pRedTeam[i]->GetPosition().x >= mAreas[1].xMin &&
+		}
+		else if (pRedTeam[i]->GetPosition().x <= mAreas[1].xMax && pRedTeam[i]->GetPosition().x >= mAreas[1].xMin &&
 			ballPos.x <= mAreas[1].xMax && ballPos.x >= mAreas[1].xMin) {
 			std::cout << "Essai de l'equipe rouge !" << std::endl;
 			mRedTeamPoint += 5;
@@ -117,20 +167,38 @@ void GameScene::OnUpdate()
 		}
 	}
 
-	if (pEntitySelected != nullptr)
-	{
-		sf::Vector2f position = pEntitySelected->GetPosition(0.f, 0.f);
-		float radius = pEntitySelected->GetRadius();
-		float space = 10;
-	}
-
-
 	for (int i = 0; i < 4; i++)
 	{
 		const AABB& aabb = mAreas[i];
 
 		Debug::DrawRectangle(aabb.xMin, aabb.yMin, aabb.xMax - aabb.xMin, aabb.yMax - aabb.yMin, sf::Color::White);
 	}
+}
+
+void GameScene::HandlePlayerCollision(Player* pPlayer1, Player* pPlayer2)
+{
+	sf::Vector2f pos1 = pPlayer1->GetPosition(0.f, 0.f);
+	sf::Vector2f pos2 = pPlayer2->GetPosition(0.f, 0.f);
+
+	// calcule distance entre deux joueurs
+	sf::Vector2f direction = pos1 - pos2;
+	float distance = std::sqrt(direction.x * direction.x + direction.y * direction.y);
+	float minDistance = pPlayer1->GetRadius() + pPlayer2->GetRadius();
+
+	// if les joueurs se chevauchent
+	if (distance < minDistance)
+	{
+		// calcule le vecteur de separation
+		sf::Vector2f overlap = direction / distance * (minDistance - distance);
+
+		// deplace les joueurs pour qu ils ne se chevauchent plus
+		// les deplace dans des directions opposees
+		pPlayer1->SetSpeed(0.1);
+		pPlayer1->SetPosition(pos1.x + overlap.x, pos1.y + overlap.y, 0.01, 0.01);
+		pPlayer1->SetSpeed(0.1);
+		pPlayer2->SetPosition(pos2.x - overlap.x, pos2.y - overlap.y, 0.01, 0.01);
+
+		}
 }
 
 void GameScene::Balancing()
