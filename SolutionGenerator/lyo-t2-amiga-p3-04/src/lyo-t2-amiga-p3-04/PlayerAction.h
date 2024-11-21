@@ -43,10 +43,10 @@ public:
 
 };
 
-//class PlayerAction_Intercepting : public Action<Player>
-//{
-//public:
-//    void Start(Player* pPlayer) override {}
-//    void Update(Player* pPlayer) override;
-//    void End(Player* pPlayer) override {}
-//};
+class PlayerAction_Intercepting : public Action<Player>
+{
+public:
+    void Start(Player* pPlayer) override;
+    void Update(Player* pPlayer) override;
+    void End(Player* pPlayer) override;
+};

@@ -27,8 +27,6 @@ Player::Player(float radius, const sf::Color& color) : Entity(radius, color), mS
         {
             auto transition = pIdle->CreateTransition(State::Following);
             transition->AddCondition<PlayerCondition_TeamHasBall>();
-            auto condition1 = transition->AddCondition<PlayerCondition_HasBall>();
-            condition1->expected = false;  // Le joueur ne doit pas avoir la balle
         }
 
         // -> INTERCEPTING : L'adversaire possède la balle
@@ -72,13 +70,15 @@ Player::Player(float radius, const sf::Color& color) : Entity(radius, color), mS
         // -> IDLE (Retour à l'état de base avant toute autre action)
         {
             auto transition = pScoring->CreateTransition(State::Idle);
-            transition->AddCondition<PlayerCondition_TeamHasBall>(); // Retour à Idle avant de repasser à Following ou autre
+            auto condition = transition->AddCondition<PlayerCondition_HasBall>();
+            condition->expected = false;  // A perdu la balle
         }
 
-        // -> FOLLOWING : L'équipe conserve la balle
+        // -> INTERCEPTING : L'adversaire prend la balle
         {
-            auto transition = pScoring->CreateTransition(State::Following);
-            transition->AddCondition<PlayerCondition_TeamHasBall>();
+            auto transition = pScoring->CreateTransition(State::Intercepting);
+            auto condition = transition->AddCondition<PlayerCondition_TeamHasBall>();
+            condition->expected = false;  // L'équipe a perdu la balle
         }
     }
 
@@ -115,8 +115,7 @@ Player::Player(float radius, const sf::Color& color) : Entity(radius, color), mS
         // -> SCORING : Le joueur intercepte la balle
         {
             auto transition = pIntercepting->CreateTransition(State::Scoring);
-            auto condition = transition->AddCondition<PlayerCondition_HasBall>();
-            condition->expected = false;  // L'adversaire a intercepté, il ne doit plus avoir la balle
+            transition->AddCondition<PlayerCondition_HasBall>();
         }
 
         // -> FOLLOWING : L'équipe récupère la balle
@@ -128,7 +127,7 @@ Player::Player(float radius, const sf::Color& color) : Entity(radius, color), mS
 
 
 
-	mStateMachine.SetState(State::Idle);
+	mStateMachine.SetState(State::Following);
 }
 
 const char* Player::GetStateName(State state) const
@@ -152,11 +151,17 @@ void Player::OnUpdate()
 
     Debug::DrawText(position.x, position.y - 40, stateName, 0.5f, 0.5f, sf::Color::Red);
 
-    std::cout << "Player is in state: " << stateName << std::endl;
     mStateMachine.Update();
 }
 
 void Player::OnCollision(Entity* pCollidedWith)
 {
 
+}
+
+float Player::DistanceTo(Player* other) const
+{
+    float dx = GetPosition().x - other->GetPosition().x;
+    float dy = GetPosition().y - other->GetPosition().y;
+    return std::sqrt(dx * dx + dy * dy);
 }

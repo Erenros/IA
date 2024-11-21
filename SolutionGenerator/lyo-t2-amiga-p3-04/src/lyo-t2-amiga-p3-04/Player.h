@@ -21,7 +21,7 @@ class Player : public Entity {
     };
 
     bool mHasBall = false;
-    float mBoostDuration = 3.0f;
+    float mBoostDuration = 60.0f;
 
 public:
     Player(float radius, const sf::Color& color);
@@ -35,6 +35,8 @@ public:
     void SetHasBall(bool hasBall) {
         mHasBall = hasBall;
     }
+
+    float DistanceTo(Player* other) const;
 
 protected:
     void OnUpdate() override;
