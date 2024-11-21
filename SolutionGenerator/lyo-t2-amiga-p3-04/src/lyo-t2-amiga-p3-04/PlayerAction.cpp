@@ -37,6 +37,7 @@ void PlayerAction_Idle::End(Player* pPlayer)
 void PlayerAction_Scoring::Start(Player* pPlayer)
 {
     mBoostTimer = 0;
+	pPlayer->SetImu(true);
 
     if (pPlayer->IsTag(GameScene::Tag::GREEN_TEAM)) {
         pPlayer->SetDirection(1, 0, 150);
@@ -50,8 +51,10 @@ void PlayerAction_Scoring::Update(Player* pPlayer)
 {
 	mBoostTimer += GameManager::Get()->GetDeltaTime();
 
-	if (mBoostTimer >= pPlayer->mBoostDuration)
+	if (mBoostTimer >= pPlayer->mBoostDuration) {
 		pPlayer->SetSpeed(100.0F);
+		pPlayer->SetImu(false);
+	}
 
 	// deplacer uniquement si le joueur possede la balle
 	if (pPlayer->HasBall()) {

@@ -21,7 +21,8 @@ class Player : public Entity {
     };
 
     bool mHasBall = false;
-    float mBoostDuration = 2.0f;
+    float mBoostDuration = 1.0f;
+    bool mImu = false;
 
 public:
     Player(float radius, const sf::Color& color);
@@ -35,6 +36,15 @@ public:
     void SetHasBall(bool hasBall) {
         mHasBall = hasBall;
     }
+
+    bool GetmImu() const {
+        return mImu;
+    }
+
+    void SetImu(bool mimu) {
+        mImu = mimu;
+    }
+
 
     float DistanceTo(Player* other) const;
 

@@ -77,6 +77,7 @@ void GameScene::OnInitialize()
 }
 void GameScene::TransferBall(Player* newOwner)
 {
+	if (newOwner->GetmImu() == false) {
 	// detache la balle de l'ancien propriétaire
 	for (int i = 0; i < 5; ++i)
 	{
@@ -90,6 +91,7 @@ void GameScene::TransferBall(Player* newOwner)
 	sf::Vector2f newPos = newOwner->GetPosition(0.5f, 0.5f);
 	pBall->SetPosition(newPos.x, newPos.y);
 	pBall->SetIsThrowing(false);
+	}
 }
 
 void GameScene::OnUpdate()
