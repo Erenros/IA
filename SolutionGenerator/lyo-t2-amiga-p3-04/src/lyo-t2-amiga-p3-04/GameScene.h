@@ -22,7 +22,7 @@ struct AABB
 
 class GameScene : public Scene
 {
-
+	Player* pPlayerWithBall;
 	Player* pEntitySelected;
 
 	Player* pGreenTeam[5];
@@ -52,13 +52,16 @@ private:
 	int GetClickedArea(int x, int y) const;
 	void TrySetSelectedEntity(Player* pEntity, int x, int y);
 	void ThrowBall(Player* pEntity, int x, int y);
-	sf::Vector2f m_targetPosition[10];  // Pour suivre la destination de chaque joueur (supposons 10 joueurs max)
-	bool m_isPlayerMoving[10];          // Pour suivre si un joueur est en mouvement
+	sf::Vector2f m_targetPosition[10];  
+	bool m_isPlayerMoving[10];          
 	//void MovePlayerToPosition(Player* pPlayer, int x, int y, float speed);
-
+	float mSpeedBoostTime = 0.f; 
+	float mSpeedBoostDuration = 5.f; 
+	float mSpeedBoostPercentage = 1.5f; 
 
 public:
 	void OnInitialize() override;
+	void TransferBall(Player* newOwner);
 	void OnEvent(const sf::Event& event) override;
 	//bool IsPositionAvailableForPlayer(Player* pPlayer, int x, int y);
 	void OnUpdate() override;
