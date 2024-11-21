@@ -23,99 +23,73 @@ void GameScene::OnInitialize()
 	pGreenTeam[0] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[0]->SetPosition(width * 0.05, height * 0.1, 0.5f, 0.5f);
 	pGreenTeam[0]->SetTag(GREEN_TEAM);
-	//pGreenTeam[0]->SetHasBall(false);	
-
+	
 	pGreenTeam[1] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[1]->SetPosition(width * 0.18, height * 0.15, 0.5f, 0.5f);
 	pGreenTeam[1]->SetTag(GREEN_TEAM);
-	//pGreenTeam[1]->SetHasBall(false);
 
 	pGreenTeam[2] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[2]->SetPosition(width * 0.25, height * 0.5, 0.5f, 0.5f);
 	pGreenTeam[2]->SetTag(GREEN_TEAM);
-	//pGreenTeam[2]->SetHasBall(true);
-	
 
 	pGreenTeam[3] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[3]->SetPosition(width * 0.18, height * 0.85, 0.5f, 0.5f);
 	pGreenTeam[3]->SetTag(GREEN_TEAM);
-	//pGreenTeam[3]->SetHasBall(false);
-	
 
 	pGreenTeam[4] = CreateEntity<Player>(playerRadius, sf::Color::Green);
 	pGreenTeam[4]->SetPosition(width * 0.05, height * 0.90, 0.5f, 0.5f);
 	pGreenTeam[4]->SetTag(GREEN_TEAM);
-	//pGreenTeam[4]->SetHasBall(false);
-	
 
 	// initialisation des joueurs rouges
 	pRedTeam[0] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[0]->SetPosition(width - width * 0.05, height * 0.1, 0.5f, 0.5f);
-	pRedTeam[0]->SetTag(RED_TEAM);
-	
+	pRedTeam[0]->SetTag(RED_TEAM);	
 
 	pRedTeam[1] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[1]->SetPosition(width - width * 0.18, height * 0.15, 0.5f, 0.5f);
-	pRedTeam[1]->SetTag(RED_TEAM);
-	
+	pRedTeam[1]->SetTag(RED_TEAM);	
 
 	pRedTeam[2] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[2]->SetPosition(width - width * 0.25, height * 0.5, 0.5f, 0.5f);
-	pRedTeam[2]->SetTag(RED_TEAM);
-	
+	pRedTeam[2]->SetTag(RED_TEAM);	
 
 	pRedTeam[3] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[3]->SetPosition(width - width * 0.18, height * 0.85, 0.5f, 0.5f);
-	pRedTeam[3]->SetTag(RED_TEAM);
-	
+	pRedTeam[3]->SetTag(RED_TEAM);	
 
 	pRedTeam[4] = CreateEntity<Player>(playerRadius, sf::Color::Red);
 	pRedTeam[4]->SetPosition(width - width * 0.05, height * 0.90, 0.5f, 0.5f);
-	pRedTeam[4]->SetTag(RED_TEAM);
-	
+	pRedTeam[4]->SetTag(RED_TEAM);	
 
 	// initialisation de la balle
 	pBall = CreateEntity<Ball>(ballRadius, sf::Color::Yellow);
-
 	sf::Vector2f posBall = pGreenTeam[2]->GetPosition(0.5f, 0.5f);
-
 	pBall->SetPosition(posBall.x, posBall.y);
 
 	pEntitySelected = nullptr;
 	pPlayerWithBall = nullptr;
-
-
 	// zones des buts
-
 	mAreas[0] = { 1180, 0, 1280, 720 };
 	mAreas[1] = { 0, 0, 100, 720 };
-	// lane du terrain
-	
+	// lane du terrain	
 	mAreas[2] = { 0, 240, 1280, 240 };
 	mAreas[3] = { 0, 480, 1280, 480 };
-
 }
 void GameScene::TransferBall(Player* newOwner)
 {
-	std::cout << "jdiapifaj" <<std::endl;
 	// detache la balle de l'ancien propriétaire
 	for (int i = 0; i < 5; ++i)
 	{
-		std::cout << "jdiapifaj2" << std::endl;
 		if (pGreenTeam[i]->HasBall())
 			pGreenTeam[i]->SetHasBall(false);
 		if (pRedTeam[i]->HasBall())
 			pRedTeam[i]->SetHasBall(false);
 	}
-
 	// attache la balle au nouveau proprio
 	newOwner->SetHasBall(true);
 	sf::Vector2f newPos = newOwner->GetPosition(0.5f, 0.5f);
 	pBall->SetPosition(newPos.x, newPos.y);
 	pBall->SetIsThrowing(false);
-
-	std::cout << "La balle est maintenant avec un joueur de l equipe "
-		<< (newOwner->IsTag(GREEN_TEAM) ? "verte" : "rouge") << "." << std::endl;
 }
 
 void GameScene::OnUpdate()
@@ -131,7 +105,6 @@ void GameScene::OnUpdate()
 			if (pBall->IsColliding(pGreenTeam[i]) || pBall->IsColliding(pRedTeam[i]))
 			{
 				std::cout << "Balle attrapée " << std::endl;
-
 				// attacher la balle au joueur
 				pBall->SetIsThrowing(false);
 				sf::Vector2f interceptPos = pBall->GetPosition(0.5f, 0.5f);
@@ -145,17 +118,13 @@ void GameScene::OnUpdate()
 			}
 		}
 	}
-
 	// gere les collisions entre le joueur ayant la balle et les joueurs adverses
 	Player* ballOwner = nullptr;
 	for (int i = 0; i < 5; ++i)
 	{
-
 		if (pBall->IsColliding(pGreenTeam[i]))
-		{
-			
-			ballOwner = pGreenTeam[i];
-			
+		{			
+			ballOwner = pGreenTeam[i];			
 			break;
 		}
 		else if (pBall->IsColliding(pRedTeam[i]))
@@ -164,20 +133,18 @@ void GameScene::OnUpdate()
 			break;
 		}
 	}
-
 	if (ballOwner)
 	{
 		for (int i = 0; i < 5; ++i)
-		{
-			
+		{			
 			if (ballOwner->IsTag(GREEN_TEAM) && pRedTeam[i]->IsColliding(ballOwner))
 			{
-				std::cout << "Collision avec un joueur rouge, transfert de balle !" << std::endl;
+				//std::cout << "Collision avec un joueur rouge, transfert de balle !" << std::endl;
 				TransferBall(pRedTeam[i]);  
 			}
 			else if (ballOwner->IsTag(RED_TEAM) && pGreenTeam[i]->IsColliding(ballOwner))
 			{
-				std::cout << "Collision avec un joueur vert, transfert de balle !" << std::endl;
+				//std::cout << "Collision avec un joueur vert, transfert de balle !" << std::endl;
 				TransferBall(pGreenTeam[i]); 
 			}
 		}
@@ -190,7 +157,6 @@ void GameScene::OnUpdate()
 	while (collisionDetected && iterations < maxIterations)
 	{
 		collisionDetected = false;
-
 		// gere les collisions entre les joueurs 
 		for (int i = 0; i < 5; ++i)
 		{
@@ -198,36 +164,32 @@ void GameScene::OnUpdate()
 			{
 				if (pGreenTeam[i]->IsColliding(pGreenTeam[j]))
 				{
-					std::cout << "Collision détectée avec un joueur vert : " << i << std::endl;
+					//std::cout << "Collision avec un joueur vert : " << i << std::endl;
 					HandlePlayerCollision(pGreenTeam[i], pGreenTeam[j]);
 					collisionDetected = true;
 				}
 			}
-
 			for (int j = i + 1; j < 5; ++j)
 			{
 				if (pRedTeam[i]->IsColliding(pRedTeam[j]))
 				{
-					std::cout << "Collision détectée avec un joueur rouge : " << i << std::endl;
+					//std::cout << "Collision avec un joueur rouge : " << i << std::endl;
 					HandlePlayerCollision(pRedTeam[i], pRedTeam[j]);
 					collisionDetected = true;
 				}
 			}
-
 			for (int j = 0; j < 5; ++j)
 			{
 				if (pGreenTeam[i]->IsColliding(pRedTeam[j]))
 				{
-					std::cout << "Collision détectée entre adversaire : " << i << std::endl;
+					//std::cout << "Collision entre adversaire : " << i << std::endl;
 					HandlePlayerCollision(pGreenTeam[i], pRedTeam[j]);
 					collisionDetected = true;
 				}
 			}
 		}
-
 		iterations++;
-	}
-	
+	}	
 	// Zone de but et autres contrôles
 	for (int i = 0; i < 5; ++i) {
 		// Zone de but droite (mAreas[0])
@@ -251,7 +213,6 @@ void GameScene::OnUpdate()
 			break;
 		}
 	}
-
 	for (int i = 0; i < 4; i++)
 	{
 		const AABB& aabb = mAreas[i];
@@ -494,7 +455,6 @@ void GameScene::OnEvent(const sf::Event& event)
         {
             for (size_t i = 0; i < sizeof(pGreenTeam) / sizeof(pGreenTeam[0]); i++)
             {
-                // Appeler ThrowBall pour chaque joueur
                 ThrowBall(pGreenTeam[i], event.mouseButton.x, event.mouseButton.y);
                 ThrowBall(pRedTeam[i], event.mouseButton.x, event.mouseButton.y);
             }

@@ -20,12 +20,6 @@ void PlayerAction_Idle::Update(Player* pPlayer)
 void PlayerAction_Idle::End(Player* pPlayer)
 {
 }
-
-
-
-
-
-
 //// --- PlayerAction_Passing ---
 //void PlayerAction_Passing::Start(Player* pPlayer)
 //{
@@ -39,22 +33,17 @@ void PlayerAction_Idle::End(Player* pPlayer)
 //{
 //}
 
-
-
-
-
-
 // --- PlayerAction_Scoring ---
 void PlayerAction_Scoring::Start(Player* pPlayer)
 {
     mBoostTimer = 0;
 
-    /*if (pPlayer->IsTag(GameScene::Tag::GREEN_TEAM)) {
+    if (pPlayer->IsTag(GameScene::Tag::GREEN_TEAM)) {
         pPlayer->SetDirection(1, 0, 150);
     }
     else {
         pPlayer->SetDirection(-1, 0, 150);
-    }*/
+    }
 }
 
 void PlayerAction_Scoring::Update(Player* pPlayer)
@@ -64,26 +53,20 @@ void PlayerAction_Scoring::Update(Player* pPlayer)
 	if (mBoostTimer >= pPlayer->mBoostDuration)
 		pPlayer->SetSpeed(100.0F);
 
-	// Se déplacer uniquement si le joueur possède la balle
+	// deplacer uniquement si le joueur possede la balle
 	if (pPlayer->HasBall()) {
 		if (pPlayer->IsTag(GameScene::Tag::GREEN_TEAM)) {
-			pPlayer->SetDirection(1, 0, 150);  // Déplacer dans la direction positive
+			pPlayer->SetDirection(1, 0, 150);  // deplacer direction positive
 		}
 		else {
-			pPlayer->SetDirection(-1, 0, 150);  // Déplacer dans la direction négative
+			pPlayer->SetDirection(-1, 0, 150);  // deplacer direction négative
 		}
 	}
 }
 
-
 void PlayerAction_Scoring::End(Player* pPlayer)
 {
 }
-
-
-
-
-
 
 // --- PlayerAction_Following ---
 void PlayerAction_Following::Start(Player* pPlayer)
@@ -123,11 +106,6 @@ void PlayerAction_Following::End(Player* pPlayer)
 {
 
 }
-
-
-
-
-
 
 // --- PlayerAction_Intercepting ---
 void PlayerAction_Intercepting::Start(Player* pPlayer)

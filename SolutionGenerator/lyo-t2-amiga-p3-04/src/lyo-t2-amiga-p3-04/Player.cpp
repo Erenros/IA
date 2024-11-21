@@ -150,7 +150,7 @@ void Player::OnUpdate()
     const char* stateName = GetStateName((Player::State)mStateMachine.GetCurrentState());
 
     Debug::DrawText(position.x, position.y - 40, stateName, 0.5f, 0.5f, sf::Color::Red);
-    std::cout << stateName << std::endl;
+    //std::cout << stateName << std::endl;
 
     mStateMachine.Update();
 }
