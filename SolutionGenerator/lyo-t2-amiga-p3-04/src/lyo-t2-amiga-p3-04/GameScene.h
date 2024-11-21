@@ -22,7 +22,7 @@ struct AABB
 
 class GameScene : public Scene
 {
-
+	Player* pPlayerWithBall;
 	Player* pEntitySelected;
 
 	Player* pGreenTeam[5];
@@ -59,6 +59,7 @@ private:
 
 public:
 	void OnInitialize() override;
+	void TransferBall(Player* newOwner);
 	void OnEvent(const sf::Event& event) override;
 	//bool IsPositionAvailableForPlayer(Player* pPlayer, int x, int y);
 	void OnUpdate() override;
