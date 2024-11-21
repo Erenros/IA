@@ -87,8 +87,8 @@ void GameScene::OnUpdate()
 	Balancing();
 	sf::Vector2f ballPos = pBall->GetPosition(0.f, 0.f);
 
-	if (pBall->IsThrowing())
-	{
+	//if (pBall->IsThrowing())
+	//{
 		// Vérifier les collisions avec les joueurs pour savoir si la balle a été attrapée
 		for (int i = 0; i < 5; ++i)
 		{
@@ -104,7 +104,7 @@ void GameScene::OnUpdate()
 				pRedTeam[i]->SetHasBall(true);  // Utilisation du setter pour donner la balle
 			}
 		}
-	}
+	//}
 
 	// Gérer les collisions entre joueurs
 	const int maxIterations = 10;  // Limiter le nombre de fois où les collisions sont vérifiées

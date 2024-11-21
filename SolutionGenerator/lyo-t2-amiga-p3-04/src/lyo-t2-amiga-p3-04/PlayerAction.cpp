@@ -3,25 +3,21 @@
 
 #include "GameScene.h"
 #include "GameManager.h"
+#include "Ball.h"
 
 #include <iostream>
 
 // --- PlayerAction_Idle ---
 void PlayerAction_Idle::Start(Player* pPlayer)
 {
-    // Action de démarrage de l'état Idle (aucune action spécifique ici)
 }
 
 void PlayerAction_Idle::Update(Player* pPlayer)
 {
-    // Mise à jour de l'état Idle
-    // Aucun mouvement particulier ici, juste maintenir la position.
 }
 
 void PlayerAction_Idle::End(Player* pPlayer)
 {
-    // Action de fin de l'état Idle
-    // Rien à faire pour l'instant.
 }
 
 
@@ -67,7 +63,13 @@ void PlayerAction_Idle::End(Player* pPlayer)
 void PlayerAction_Scoring::Start(Player* pPlayer)
 {
     mBoostTimer = 0;
-    pPlayer->SetSpeed(200.0F);
+
+    if (pPlayer->IsTag(GameScene::Tag::GREEN_TEAM)) {
+        pPlayer->SetDirection(1, 0, 150);
+    }
+    else {
+        pPlayer->SetDirection(-1, 0, 150);
+    }
 }
 
 void PlayerAction_Scoring::Update(Player* pPlayer)
@@ -76,11 +78,17 @@ void PlayerAction_Scoring::Update(Player* pPlayer)
 
     if (mBoostTimer >= pPlayer->mBoostDuration)
         pPlayer->SetSpeed(100.0F);
+
+    if (pPlayer->IsTag(GameScene::Tag::GREEN_TEAM)) {
+        pPlayer->SetDirection(1, 0, 100);
+    }
+    else {
+        pPlayer->SetDirection(-1, 0, 100);
+    }
 }
 
 void PlayerAction_Scoring::End(Player* pPlayer)
 {
-  
 }
 
 
@@ -88,30 +96,44 @@ void PlayerAction_Scoring::End(Player* pPlayer)
 
 
 
-//// --- PlayerAction_Following ---
-//void PlayerAction_Following::Start(Player* pPlayer)
-//{
-//    // Démarre l'action de suivre un joueur avec la balle (aucune action particulière ici)
-//}
-//
-//void PlayerAction_Following::Update(Player* pPlayer)
-//{
-//    // Suivre le joueur en possession de la balle
-//    GameScene* pScene = pPlayer->GetScene<GameScene>();
-//    Player* pBallCarrier = pScene->GetPlayerWithBall();
-//
-//    if (pBallCarrier)
-//    {
-//        // Se dirige vers le joueur avec la balle sans le dépasser
-//        pPlayer->Follow(pBallCarrier);
-//    }
-//}
-//
-//void PlayerAction_Following::End(Player* pPlayer)
-//{
-//    // Fin de l'action de suivi (peut-être réinitialiser la position ou les mouvements)
-//    pPlayer->StopFollowing();
-//}
+// --- PlayerAction_Following ---
+void PlayerAction_Following::Start(Player* pPlayer)
+{
+}
+
+void PlayerAction_Following::Update(Player* pPlayer)
+{
+	GameScene* scene = pPlayer->GetScene<GameScene>();
+
+	float tolerance = 5.0f;
+	if (pPlayer->IsTag(GameScene::Tag::GREEN_TEAM))
+	{
+		if (scene->GetBall()->GetPosition().x - pPlayer->GetRadius() * 3 > pPlayer->GetPosition().x + tolerance)
+		{
+			pPlayer->SetDirection(1, 0, 100);
+		}
+		else if (scene->GetBall()->GetPosition().x - pPlayer->GetRadius() * 3 < pPlayer->GetPosition().x + tolerance)
+		{
+			pPlayer->SetDirection(-1, 0, 100);
+		}
+	}
+	else
+	{
+		if (scene->GetBall()->GetPosition().x + pPlayer->GetRadius() * 3 < pPlayer->GetPosition().x + tolerance)
+		{
+			pPlayer->SetDirection(-1, 0, 100);
+		}
+		else if (scene->GetBall()->GetPosition().x + pPlayer->GetRadius() * 3 > pPlayer->GetPosition().x + tolerance)
+		{
+			pPlayer->SetDirection(1, 0, 100);
+		}
+	}
+}
+
+void PlayerAction_Following::End(Player* pPlayer)
+{
+
+}
 //
 //
 //

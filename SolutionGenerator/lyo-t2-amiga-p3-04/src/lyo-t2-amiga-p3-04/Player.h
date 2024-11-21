@@ -3,6 +3,7 @@
 #include "Entity.h"
 #include "StateMachine.h"
 #include "PlayerAction.h"
+#include "PlayerCondition.h"
 
 class Player : public Entity {
 
@@ -38,6 +39,15 @@ public:
 protected:
     void OnUpdate() override;
     void OnCollision(Entity* pCollidedWith) override;
-
+  
+    friend class PlayerAction_Idle;
+    friend class PlayerAction_Passing;
     friend class PlayerAction_Scoring;
+    friend class PlayerAction_Following;
+    friend class PlayerAction_Intercepting;
+
+    friend class PlayerCondition_TeamHasBall;
+    friend class PlayerCondition_HasBall;
+    friend class PlayerCondition_PassBall;
+  
 };

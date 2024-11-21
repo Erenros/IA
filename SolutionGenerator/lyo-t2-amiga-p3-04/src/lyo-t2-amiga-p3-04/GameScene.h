@@ -66,5 +66,9 @@ public:
 	void Balancing();
 	void ResetPositions();
 
+	Player** GetGreenPlayer() { return pGreenTeam; }
+	Player** GetRedPlayer() { return pRedTeam; }
+	Ball* GetBall() { return pBall; }
+
 };
 
